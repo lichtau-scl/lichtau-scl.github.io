@@ -1,0 +1,1636 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lịch tàu Hồ Chí Minh</title>
+  <style>
+    /* ==================== RESET & BIẾN MÀU (DARK NAVY & LIGHT MODE) ==================== */
+    :root {
+      --bg-body: #0b1120;
+      --bg-surface: #0f172a;
+      --bg-card: #111827;
+      --bg-elevated: #1e293b;
+      --bg-row-hover: #17233b;
+      --bg-group-bar: #132038;
+      --bg-thead: #0d1526;
+      --border-color: #1e293b;
+      --border-light: #334155;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --text-vessel: #f8fafc;
+      --accent-blue: #38bdf8;
+      --accent-blue-dark: #2563eb;
+      --accent-amber: #f59e0b;
+      --accent-green: #10b981;
+      --accent-green-hover: #059669;
+    }
+
+    html.light-mode,
+    body.light-mode {
+      --bg-body: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-card: #ffffff;
+      --bg-elevated: #e2e8f0;
+      --bg-row-hover: #f8fafc;
+      --bg-group-bar: #e0f2fe;
+      --bg-thead: #f8fafc;
+      --border-color: #e2e8f0;
+      --border-light: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --text-vessel: #0f172a;
+      --accent-blue: #0284c7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg-body);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 13.5px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* Thanh cuộn tinh gọn */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-body);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-light);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* ==================== 1. HEADER BANNER ==================== */
+    .hero-banner {
+      background: linear-gradient(135deg, #1d4ed8 0%, #0ea5e9 100%);
+      padding: 18px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 6px 20px rgba(2, 6, 23, 0.25);
+    }
+
+    .hero-top-flex {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .hero-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hero-title {
+      font-size: 23px;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pod-select-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .pod-select {
+      appearance: none;
+      -webkit-appearance: none;
+      background-color: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      font-size: 17px;
+      font-weight: 700;
+      padding: 5px 36px 5px 12px;
+      border-radius: 9px;
+      border: 1.5px solid rgba(255, 255, 255, 0.55);
+      cursor: pointer;
+      outline: none;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .pod-select:hover,
+    .pod-select:focus {
+      background-color: rgba(255, 255, 255, 0.28);
+      border-color: #ffffff;
+    }
+
+    .pod-select option {
+      background-color: #0f172a;
+      color: #f8fafc;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .pod-select-icon {
+      position: absolute;
+      right: 10px;
+      pointer-events: none;
+      color: #ffffff;
+      width: 16px;
+      height: 16px;
+    }
+
+    /* Nút chuyển Sáng/Tối gọn nhẹ trên Banner */
+    .btn-theme-toggle {
+      background-color: rgba(15, 23, 42, 0.28);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-theme-toggle:hover {
+      background-color: rgba(15, 23, 42, 0.45);
+    }
+
+    .hero-meta {
+      margin-top: 8px;
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, 0.92);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hero-meta strong {
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .hero-meta .dot {
+      opacity: 0.65;
+    }
+
+    /* ==================== 2. FILTER BAR (GỌN 2 HÀNG KHOA HỌC) ==================== */
+    .filter-bar {
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-color);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      padding: 10px 0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+    }
+
+    .filter-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .filter-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .divider-v {
+      width: 1px;
+      height: 20px;
+      background-color: var(--border-light);
+      margin: 0 2px;
+    }
+
+    .carrier-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-pill {
+      background-color: var(--bg-body);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-light);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+
+    .btn-pill:hover {
+      border-color: var(--accent-blue);
+      color: var(--text-primary);
+    }
+
+    .btn-pill.active {
+      background-color: #2563eb;
+      border-color: #2563eb;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.35);
+    }
+
+    /* Nút Direct và Transit */
+    .route-type-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-route {
+      background-color: var(--bg-body);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-light);
+      border-radius: 7px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      user-select: none;
+    }
+
+    .btn-route:hover {
+      border-color: var(--accent-blue);
+      color: var(--text-primary);
+    }
+
+    .btn-route .indicator-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: #64748b;
+    }
+
+    .btn-route.active-direct {
+      background-color: rgba(14, 165, 233, 0.15);
+      border-color: #0ea5e9;
+      color: #0ea5e9;
+    }
+
+    .btn-route.active-direct .indicator-dot {
+      background-color: #0ea5e9;
+    }
+
+    .btn-route.active-transit {
+      background-color: rgba(245, 158, 11, 0.16);
+      border-color: #f59e0b;
+      color: #d97706;
+    }
+
+    body:not(.light-mode) .btn-route.active-transit {
+      color: #fbbf24;
+    }
+
+    .btn-route.active-transit .indicator-dot {
+      background-color: #f59e0b;
+    }
+
+    /* Dropdown Lọc POL */
+    .pol-select-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .pol-select {
+      appearance: none;
+      -webkit-appearance: none;
+      background-color: var(--bg-body);
+      color: var(--text-primary);
+      border: 1px solid var(--border-light);
+      border-radius: 7px;
+      padding: 5px 28px 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+      transition: all 0.15s ease;
+    }
+
+    .pol-select:hover,
+    .pol-select:focus {
+      border-color: var(--accent-blue);
+    }
+
+    .pol-select.has-value {
+      border-color: var(--accent-blue);
+      color: var(--accent-blue);
+      background-color: rgba(14, 165, 233, 0.12);
+    }
+
+    .pol-select option {
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+    }
+
+    .pol-arrow {
+      position: absolute;
+      right: 8px;
+      pointer-events: none;
+      color: var(--text-secondary);
+      width: 13px;
+      height: 13px;
+    }
+
+    /* Ô tìm kiếm */
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 170px;
+      max-width: 260px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 9px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 13px;
+      height: 13px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      background-color: var(--bg-body);
+      color: var(--text-primary);
+      border: 1px solid var(--border-light);
+      border-radius: 7px;
+      padding: 5px 26px 5px 28px;
+      font-size: 12px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-input:focus {
+      border-color: var(--accent-blue);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 12px;
+      cursor: pointer;
+      display: none;
+      padding: 2px 4px;
+    }
+
+    /* Nút Tải Excel */
+    .btn-excel {
+      background-color: var(--accent-green);
+      color: #ffffff;
+      border: none;
+      border-radius: 7px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.28);
+      transition: background-color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-excel:hover {
+      background-color: var(--accent-green-hover);
+    }
+
+    /* ==================== 3. SUB-HEADER STATUS BAR ==================== */
+    .main-content {
+      padding-top: 14px;
+      padding-bottom: 44px;
+    }
+
+    /* ==================== 4. DATA TABLE TỐI ƯU KHUNG NHÌN ==================== */
+    .table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+    }
+
+    table.schedule-table {
+      width: 100%;
+      min-width: 820px;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    .schedule-table thead th {
+      background-color: var(--bg-thead);
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--border-color);
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .schedule-table thead th:first-child {
+      padding-left: 14px;
+    }
+
+    .schedule-table thead th:last-child {
+      padding-right: 14px;
+    }
+
+    .schedule-table thead th:hover {
+      color: var(--text-primary);
+      background-color: var(--bg-row-hover);
+    }
+
+    .schedule-table thead th.sorted {
+      color: var(--accent-blue);
+    }
+
+    .sort-arrow {
+      display: inline-block;
+      margin-left: 3px;
+      font-size: 10px;
+      opacity: 0.65;
+    }
+
+    .schedule-table thead th.sorted .sort-arrow {
+      opacity: 1;
+      color: var(--accent-blue);
+    }
+
+    /* Thanh tiêu đề nhóm theo ngày ETD */
+    .group-row td {
+      background-color: var(--bg-group-bar);
+      padding: 6px 14px;
+      border-top: 1px solid var(--border-color);
+      border-bottom: 1px solid var(--border-color);
+      font-size: 12px;
+    }
+
+    .group-date {
+      color: var(--accent-blue);
+      font-weight: 700;
+      margin-right: 6px;
+    }
+
+    .group-count {
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .group-today {
+      display: inline-block;
+      background-color: rgba(14, 165, 233, 0.18);
+      color: var(--accent-blue);
+      font-weight: 700;
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      margin-left: 6px;
+    }
+
+    /* Dòng chuyến tàu */
+    .trip-row {
+      background-color: var(--bg-card);
+      border-bottom: 1px solid var(--border-color);
+      cursor: pointer;
+      transition: background-color 0.12s ease;
+    }
+
+    .trip-row:hover {
+      background-color: var(--bg-row-hover);
+    }
+
+    /* Làm mờ các chuyến tàu và nhóm ngày đã chạy trước hôm nay */
+    .group-row.past-day td,
+    .trip-row.past-trip {
+      opacity: 0.45;
+      filter: grayscale(35%);
+      transition: opacity 0.15s ease, filter 0.15s ease, background-color 0.12s ease;
+    }
+
+    .trip-row.past-trip:hover {
+      opacity: 0.85;
+      filter: grayscale(0%);
+    }
+
+    .group-past-tag {
+      display: inline-block;
+      background-color: rgba(148, 163, 184, 0.16);
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      margin-left: 6px;
+    }
+
+    .trip-row td {
+      padding: 10px 10px;
+      font-size: 12.5px;
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+
+    .trip-row td:first-child {
+      padding-left: 14px;
+    }
+
+    .trip-row td:last-child {
+      padding-right: 14px;
+    }
+
+    /* Huy hiệu Hãng tàu dễ nhận diện */
+    .carrier-pill {
+      display: inline-block;
+      font-weight: 800;
+      font-size: 11.5px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background-color: var(--bg-elevated);
+      color: var(--text-primary);
+      letter-spacing: 0.02em;
+    }
+
+    .cell-vessel {
+      font-weight: 700;
+      color: var(--text-vessel);
+    }
+
+    .trip-row:hover .cell-vessel {
+      color: var(--accent-blue);
+    }
+
+    .cell-service {
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    /* Nhãn nổi bật cho cột POL phân biệt theo từng cảng */
+    .pol-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      background-color: rgba(56, 189, 248, 0.14);
+      color: #0284c7;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    body:not(.light-mode) .pol-badge {
+      color: #38bdf8;
+    }
+
+    .pol-badge.pol-caimep {
+      background-color: rgba(168, 85, 247, 0.15);
+      color: #7e22ce;
+      border-color: rgba(168, 85, 247, 0.38);
+    }
+    body:not(.light-mode) .pol-badge.pol-caimep {
+      color: #c084fc;
+    }
+
+    .pol-badge.pol-phuocan {
+      background-color: rgba(20, 184, 166, 0.15);
+      color: #0f766e;
+      border-color: rgba(20, 184, 166, 0.38);
+    }
+    body:not(.light-mode) .pol-badge.pol-phuocan {
+      color: #2dd4bf;
+    }
+
+    .pol-badge.pol-spitc {
+      background-color: rgba(99, 102, 241, 0.16);
+      color: #4338ca;
+      border-color: rgba(99, 102, 241, 0.4);
+    }
+    body:not(.light-mode) .pol-badge.pol-spitc {
+      color: #a5b4fc;
+    }
+
+    .pol-badge.pol-hiepphuoc {
+      background-color: rgba(236, 72, 153, 0.15);
+      color: #be185d;
+      border-color: rgba(236, 72, 153, 0.38);
+    }
+    body:not(.light-mode) .pol-badge.pol-hiepphuoc {
+      color: #f472b6;
+    }
+
+    .cell-etd,
+    .cell-eta {
+      color: var(--text-primary);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cell-pod {
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .cell-transit {
+      color: #f97316;
+      font-weight: 700;
+    }
+
+    /* Badges T/S or Direct */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .badge-direct {
+      background-color: rgba(16, 185, 129, 0.16);
+      color: #10b981;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    body:not(.light-mode) .badge-direct {
+      color: #6ee7b7;
+    }
+
+    .badge-transit {
+      background-color: rgba(245, 158, 11, 0.16);
+      color: #d97706;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    body:not(.light-mode) .badge-transit {
+      color: #fdba74;
+    }
+
+    /* Cut-off cell nổi bật CY & SI */
+    .cutoff-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+    }
+
+    .cutoff-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.25;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.01em;
+    }
+
+    .cutoff-cy {
+      background-color: rgba(244, 63, 94, 0.16);
+      color: #e11d48;
+      border: 1px solid rgba(244, 63, 94, 0.38);
+    }
+
+    body:not(.light-mode) .cutoff-cy {
+      background-color: rgba(244, 63, 94, 0.2);
+      color: #fda4af;
+      border-color: rgba(251, 113, 133, 0.45);
+    }
+
+    .cutoff-cy.urgent {
+      background-color: #e11d48;
+      color: #ffffff;
+      border-color: #f43f5e;
+      box-shadow: 0 2px 8px rgba(225, 29, 72, 0.4);
+    }
+
+    .cutoff-si-badge {
+      background-color: rgba(56, 189, 248, 0.14);
+      color: #0284c7;
+      border: 1px solid rgba(56, 189, 248, 0.32);
+    }
+
+    body:not(.light-mode) .cutoff-si-badge {
+      background-color: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      border-color: rgba(56, 189, 248, 0.32);
+    }
+
+    /* Empty State */
+    .empty-box {
+      display: none;
+      text-align: center;
+      padding: 40px 20px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      margin-top: 10px;
+    }
+
+    .empty-box p {
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+    }
+
+    .btn-reset {
+      background-color: var(--accent-blue-dark);
+      color: #ffffff;
+      border: none;
+      border-radius: 7px;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* ==================== 5. MODAL CHI TIẾT BOOKING ==================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(2, 6, 23, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 500px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .modal-header {
+      background: linear-gradient(135deg, #1d4ed8 0%, #0f172a 100%);
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-carrier-tag {
+      display: inline-block;
+      background-color: #2563eb;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 5px;
+      margin-bottom: 4px;
+    }
+
+    .modal-vessel-name {
+      font-size: 17px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .modal-route-text {
+      font-size: 12px;
+      color: #93c5fd;
+      margin-top: 2px;
+    }
+
+    .modal-close-x {
+      background: rgba(255, 255, 255, 0.12);
+      border: none;
+      color: #ffffff;
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-body {
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      background-color: var(--bg-body);
+      border: 1px solid var(--border-color);
+      border-radius: 9px;
+      padding: 12px;
+    }
+
+    .info-item label {
+      display: block;
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-bottom: 2px;
+    }
+
+    .info-item span {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .cutoff-panel {
+      background-color: var(--bg-body);
+      border: 1px solid var(--border-color);
+      border-radius: 9px;
+      padding: 10px 12px;
+    }
+
+    .cutoff-panel-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .cutoff-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 12.5px;
+    }
+
+    .cutoff-line:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .cutoff-line span:first-child {
+      color: var(--text-secondary);
+    }
+
+    .cutoff-line span:last-child {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .cutoff-line.highlight span:last-child {
+      color: #e11d48;
+      font-weight: 700;
+    }
+
+    body:not(.light-mode) .cutoff-line.highlight span:last-child {
+      color: #fb7185;
+    }
+
+    .modal-footer {
+      padding: 12px 18px;
+      background-color: var(--bg-body);
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .btn-copy {
+      background-color: #2563eb;
+      color: #ffffff;
+      border: none;
+      border-radius: 7px;
+      padding: 7px 13px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-close-modal {
+      background-color: var(--bg-elevated);
+      color: var(--text-primary);
+      border: none;
+      border-radius: 7px;
+      padding: 7px 13px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Toast thông báo */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background-color: #059669;
+      color: #ffffff;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+      display: none;
+      align-items: center;
+      gap: 7px;
+      z-index: 80;
+    }
+
+    .toast.show {
+      display: flex;
+    }
+
+    @media (max-width: 640px) {
+      .hero-title {
+        font-size: 19px;
+      }
+      .pod-select {
+        font-size: 15px;
+      }
+      .search-wrap {
+        max-width: 100%;
+        min-width: 100%;
+      }
+      .info-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .status-line{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;font-size:12px;color:var(--text-secondary);margin-bottom:8px}
+    .status-line #count{font-weight:700;color:var(--text-primary)}
+    .src{margin-top:14px;font-size:11.5px;color:var(--text-muted);line-height:1.6}
+    .table-wrapper{overflow:visible}
+    .schedule-table thead th{position:sticky;top:var(--fb,56px);z-index:20}
+    .schedule-table thead th:first-child{border-top-left-radius:10px}
+    .schedule-table thead th:last-child{border-top-right-radius:10px}
+    @media (max-width:900px){.table-wrapper{overflow-x:auto}.schedule-table thead th{position:static}}
+    .btn-pill .n{opacity:.7;font-weight:500;margin-left:3px}
+    .past-toggle.on{border-color:var(--accent-blue);color:var(--accent-blue)}
+  </style>
+  <script>
+  (function () {
+    var done = false;
+    function chk(force) {
+      if (done || (force !== true && location.hash !== '#embed-code')) return;
+      done = true;
+      fetch('embed.txt', { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
+        document.body.innerHTML = '<textarea id="embedCode" style="position:fixed;inset:0;width:100%;height:100%;font:12px monospace"></textarea>';
+        document.getElementById('embedCode').value = t;
+      });
+    }
+    window.addEventListener('message', function (e) {
+      if (!e.data || e.data.type !== 'getEmbed' || !e.source) return;
+      fetch('embed.txt', { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) { e.source.postMessage({ type: 'embed', text: t }, '*'); });
+    });
+    window.addEventListener('hashchange', chk);
+    document.addEventListener('DOMContentLoaded', chk);
+    setTimeout(chk, 1500);
+    document.addEventListener('keydown', function (e) { if (e.ctrlKey && e.shiftKey && (e.key === 'E' || e.key === 'e')) { e.preventDefault(); chk(true); } });
+  })();
+  </script>
+</head>
+<body>
+
+  <!-- ==================== 1. HEADER BANNER ==================== -->
+  <header class="hero-banner">
+    <div class="container">
+      <div class="hero-top-flex">
+        <div class="hero-title-row">
+          <h1 class="hero-title">
+            <span>Lịch tàu Hồ Chí Minh</span>
+            <span>→</span>
+          </h1>
+          <div class="pod-select-wrap">
+            <select id="podSelect" class="pod-select" aria-label="Chọn cảng đích POD"></select>
+            <svg class="pod-select-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6" />
+            </svg>
+          </div>
+        </div>
+
+        <button type="button" id="btnThemeToggle" class="btn-theme-toggle" title="Chuyển đổi giao diện Sáng / Tối">
+          <span id="themeIcon">☀️</span>
+          <span id="themeLabel">Nền sáng</span>
+        </button>
+      </div>
+
+      <div class="hero-meta">
+        <span>Tháng <strong id="mon">—</strong></span>
+        <span class="dot">·</span>
+        <span>Cập nhật: <strong id="upd">—</strong></span>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 2. FILTER BAR ==================== -->
+  <section class="filter-bar">
+    <div class="container">
+      <div class="filter-inner">
+        <div class="filter-left">
+          <!-- Cụm nút Hãng tàu -->
+          <div id="carrierGroup" class="carrier-group" role="group" aria-label="Lọc theo hãng tàu"></div>
+
+          <div class="divider-v"></div>
+
+          <!-- Cụm nút Direct / Transit -->
+          <div class="route-type-group" role="group" aria-label="Lọc theo tuyến Direct hoặc Transit">
+            <button type="button" id="btnDirect" class="btn-route">
+              <span class="indicator-dot"></span>
+              <span>Direct</span>
+            </button>
+            <button type="button" id="btnTransit" class="btn-route">
+              <span class="indicator-dot"></span>
+              <span>Transit</span>
+            </button>
+            <button type="button" id="btnPast" class="btn-route past-toggle" aria-pressed="false">
+              <span>Ẩn chuyến đã chạy</span>
+            </button>
+          </div>
+
+          <div class="divider-v"></div>
+
+          <!-- Dropdown POL (mặc định Tất cả) -->
+          <div class="pol-select-wrap">
+            <select id="polSelect" class="pol-select" aria-label="Lọc theo cảng đi POL"><option value="ALL">Tất cả POL</option></select>
+            <svg class="pol-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6" />
+            </svg>
+          </div>
+
+          <!-- Ô tìm kiếm -->
+          <div class="search-wrap">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="11" cy="11" r="7" />
+              <path stroke-linecap="round" d="M20 20l-3.5-3.5" />
+            </svg>
+            <input type="text" id="searchInput" class="search-input" placeholder="Tìm tàu, service, hãng..." />
+            <button type="button" id="searchClear" class="search-clear" title="Xóa tìm kiếm">✕</button>
+          </div>
+        </div>
+
+        <!-- Nút Tải Excel -->
+        <div>
+          <button type="button" id="btnExportExcel" class="btn-excel">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+            </svg>
+            <span>Tải Excel</span>
+          </button>
+          <button type="button" id="btnExportMulti" class="btn-excel" style="margin-left:6px">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+            </svg>
+            <span>Tải nhiều POD</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 3 & 4. BẢNG LỊCH TÀU ==================== -->
+  <main class="container main-content">
+    <div class="table-wrapper">
+      <table class="schedule-table">
+        <thead>
+          <tr>
+            <th data-sort="carrier">Ocean Carrier <span class="sort-arrow">↕</span></th>
+            <th data-sort="vessel">Vessel <span class="sort-arrow">↕</span></th>
+            <th data-sort="service">Service <span class="sort-arrow">↕</span></th>
+            <th data-sort="pol">POL <span class="sort-arrow">↕</span></th>
+            <th data-sort="etd" class="sorted">ETD <span class="sort-arrow">▲</span></th>
+            <th data-sort="pod">POD <span class="sort-arrow">↕</span></th>
+            <th data-sort="eta">ETA <span class="sort-arrow">↕</span></th>
+            <th data-sort="transit">Transit time <span class="sort-arrow">↕</span></th>
+            <th data-sort="routing">T/S or Direct <span class="sort-arrow">↕</span></th>
+            <th data-sort="cutoff">Cut-off <span class="sort-arrow">↕</span></th>
+          </tr>
+        </thead>
+        <tbody id="scheduleBody"></tbody>
+      </table>
+    </div>
+
+    <div id="emptyBox" class="empty-box">
+      <p id="emptyText">Không tìm thấy chuyến tàu nào phù hợp với điều kiện lọc hiện tại.</p>
+      <button type="button" id="btnResetFilters" class="btn-reset">Đặt lại bộ lọc</button>
+    </div>
+    <p class="src" id="src">Nguồn: website các hãng tàu; chỉ gồm các Carrier + Service trong danh sách routing của bạn. Lịch chỉ để tham khảo, hãng có thể thay đổi không báo trước; xác nhận với hãng trước khi booking.</p>
+  </main>
+
+  <!-- ==================== 5. MODAL CHI TIẾT CHUYẾN TÀU ==================== -->
+  <div id="podPickModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Chọn POD xuất Excel">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div><div class="modal-vessel-name">Tải Excel nhiều POD</div></div>
+        <button type="button" id="podPickClose" class="modal-close-x" aria-label="Đóng">✕</button>
+      </div>
+      <div id="podPickList" class="modal-body" style="max-height:55vh;overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:0 12px"></div>
+      <div class="modal-footer"><button type="button" id="podPickGo" class="btn-copy">Tải Excel</button></div>
+    </div>
+  </div>
+  <div id="detailModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span id="modalCarrier" class="modal-carrier-tag"></span>
+          <div id="modalVessel" class="modal-vessel-name"></div>
+          <div id="modalRoute" class="modal-route-text"></div>
+        </div>
+        <button type="button" id="modalCloseX" class="modal-close-x" aria-label="Đóng">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="info-grid">
+          <div class="info-item">
+            <label>Service / Tuyến</label>
+            <span id="modalService"></span>
+          </div>
+          <div class="info-item">
+            <label>T/S or Direct</label>
+            <span id="modalRouting"></span>
+          </div>
+          <div class="info-item">
+            <label>ETD (Ngày tàu chạy)</label>
+            <span id="modalEtd" style="color: #38bdf8;"></span>
+          </div>
+          <div class="info-item">
+            <label>ETA & Transit time</label>
+            <span id="modalEtaTransit" style="color: #fb923c;"></span>
+          </div>
+        </div>
+
+        <div class="cutoff-panel">
+          <div class="cutoff-panel-title">Thông tin CY Cut-Off & VGM/SI Cut-Off</div>
+          <div class="cutoff-line">
+            <span>Cảng cập (POL):</span>
+            <span id="modalTerminal"></span>
+          </div>
+          <div class="cutoff-line">
+            <span>SI Cut-off:</span>
+            <span id="modalSiCutoff"></span>
+          </div>
+          <div class="cutoff-line">
+            <span>VGM Cut-off:</span>
+            <span id="modalVgmCutoff"></span>
+          </div>
+          <div class="cutoff-line highlight">
+            <span>CY Cut-off:</span>
+            <span id="modalCyCutoff"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" id="btnCopyInfo" class="btn-copy">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <rect x="9" y="9" width="13" height="13" rx="2" />
+            <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
+          </svg>
+          <span>Copy thông tin lịch tàu</span>
+        </button>
+        <button type="button" id="modalCloseBtn" class="btn-close-modal">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast thông báo -->
+  <div id="toast" class="toast">
+    <span>✓</span>
+    <span id="toastText">Đã sao chép thông tin lịch tàu!</span>
+  </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+  <script>
+  (function () {
+    var $ = function (s) { return document.querySelector(s); };
+    var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+    var p2 = function (n) { return String(n).padStart(2, '0'); };
+    var pd = function (s) { var a = s.slice(0, 10).split('-').map(Number); return new Date(a[0], a[1] - 1, a[2]); };
+    var iso = function (d) { return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); };
+    var addD = function (s, n) { var d = pd(s); d.setDate(d.getDate() + n); return iso(d); };
+    var dmy = function (s) { return s ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(0, 4) : '—'; };
+    var dm = function (s) { return s.slice(8, 10) + '/' + s.slice(5, 7); };
+    var DOW = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+    var THU = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+    var TODAY = iso(new Date());
+
+    var D = null, ALL = [], LIST = [];
+    var state = { pod: 'SHEKOU', carrier: [], routeType: 'ALL', pol: 'ALL', search: '', hidePast: false, sortBy: 'etd', sortDir: 'asc', selected: null };
+    try {
+      var sv = JSON.parse(localStorage.getItem('lt2') || 'null');
+      if (sv) { if (sv.pod) state.pod = sv.pod; state.hidePast = !!sv.hidePast; if (sv.light) { document.body.classList.add('light-mode'); document.documentElement.classList.add('light-mode'); } }
+    } catch (e) {}
+    function save() { try { localStorage.setItem('lt2', JSON.stringify({ pod: state.pod, hidePast: state.hidePast, light: document.body.classList.contains('light-mode') })); } catch (e) {} }
+
+    // ---------- chuẩn hoá dữ liệu ----------
+    function isDirect(r) { return /^(Đi thẳng|Direct)/i.test(r.ts || ''); }
+    function routing(r) {
+      if (isDirect(r)) return 'Direct';
+      if (/^via /i.test(r.ts || '')) return r.ts.replace(/via (\S+)/gi, function (m, p) { return 'via ' + p.toUpperCase(); });
+      var m = /\b([A-Z]{3})\b/.exec(r.ts || ''); return m ? 'via ' + m[1] : 'T/S';
+    }
+    function norm(r, i) {
+      var carrier = r.c || r.h;
+      var service = r.svc || r.r || '';
+      var transit = null;
+      if (r.eta) transit = Math.round((pd(r.eta) - pd(r.etd)) / 864e5);
+      else { var m = /(\d+)\s*ngày/.exec(r.note || ''); if (m) transit = +m[1]; }
+      return {
+        id: 't' + i, carrier: carrier, vessel: r.v, service: service, pol: r.pol || 'Cát Lái',
+        etd: r.etd, pod: r.dest || state.pod, eta: r.eta || '', transit: transit,
+        routing: routing(r), isDirect: isDirect(r),
+        cutoffISO: addD(r.etd, -1), siCutoffISO: addD(r.etd, -2), note: r.note || ''
+      };
+    }
+    function podLabel(name) { var p = (D.pods || []).find(function (x) { return x.name === name; }); return name + (p && p.code ? ' (' + p.code + ')' : ''); }
+    function podCode(pod) { pod = pod || state.pod; var p = (D.pods || []).find(function (x) { return x.name === pod; }); return (p && p.code) || pod; }
+
+    // ---------- lọc & sắp xếp ----------
+    function getFiltered() {
+      var q = state.search.trim().toLowerCase();
+      var out = ALL.filter(function (t) {
+        if (state.carrier.length && state.carrier.indexOf(t.carrier) < 0) return false;
+        if (state.routeType === 'DIRECT' && !t.isDirect) return false;
+        if (state.routeType === 'TRANSIT' && t.isDirect) return false;
+        if (state.pol !== 'ALL' && t.pol !== state.pol) return false;
+        if (state.hidePast && t.etd < TODAY) return false;
+        if (q && [t.vessel, t.service, t.carrier, t.pol, t.routing].join(' ').toLowerCase().indexOf(q) === -1) return false;
+        return true;
+      });
+      var key = {
+        carrier: 'carrier', vessel: 'vessel', service: 'service', pol: 'pol', etd: 'etd', pod: 'pod',
+        eta: 'eta', transit: 'transit', routing: 'routing', cutoff: 'cutoffISO'
+      }[state.sortBy] || 'etd';
+      var dir = state.sortDir === 'asc' ? 1 : -1;
+      out.sort(function (a, b) {
+        var x = a[key], y = b[key];
+        if (key === 'transit') { x = x == null ? 999 : x; y = y == null ? 999 : y; }
+        if (key === 'eta') { x = x || '9999'; y = y || '9999'; }
+        var c = typeof x === 'number' ? x - y : String(x).localeCompare(String(y), 'vi');
+        return dir * c || a.etd.localeCompare(b.etd) || a.carrier.localeCompare(b.carrier);
+      });
+      return out;
+    }
+
+    // ---------- render ----------
+    function renderCarriers() {
+      var counts = {};
+      ALL.forEach(function (t) { counts[t.carrier] = (counts[t.carrier] || 0) + 1; });
+      var cs = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a] || a.localeCompare(b); });
+      var html = '<button type="button" class="btn-pill' + (!state.carrier.length ? ' active' : '') + '" data-carrier="ALL" aria-pressed="' + (!state.carrier.length) + '">Tất cả</button>';
+      cs.forEach(function (c) {
+        html += '<button type="button" class="btn-pill' + (state.carrier.indexOf(c) >= 0 ? ' active' : '') + '" data-carrier="' + esc(c) + '" aria-pressed="' + (state.carrier.indexOf(c) >= 0) + '">' + esc(c) + '</button>';
+      });
+      $('#carrierGroup').innerHTML = html;
+    }
+    function syncControls() {
+      $('#btnDirect').className = 'btn-route' + (state.routeType === 'DIRECT' ? ' active-direct' : '');
+      $('#btnTransit').className = 'btn-route' + (state.routeType === 'TRANSIT' ? ' active-transit' : '');
+      $('#btnDirect').setAttribute('aria-pressed', state.routeType === 'DIRECT');
+      $('#btnTransit').setAttribute('aria-pressed', state.routeType === 'TRANSIT');
+      var bp = $('#btnPast'); bp.classList.toggle('on', state.hidePast); bp.setAttribute('aria-pressed', state.hidePast);
+      var ps = $('#polSelect'); ps.value = state.pol; ps.classList.toggle('has-value', state.pol !== 'ALL');
+      $('#searchClear').style.display = state.search ? 'block' : 'none';
+      var light = document.body.classList.contains('light-mode');
+      $('#themeIcon').textContent = light ? '🌙' : '☀️';
+      $('#themeLabel').textContent = light ? 'Nền tối' : 'Nền sáng';
+      document.querySelectorAll('.schedule-table thead th').forEach(function (th) {
+        var on = th.getAttribute('data-sort') === state.sortBy, ar = th.querySelector('.sort-arrow');
+        th.classList.toggle('sorted', on);
+        ar.textContent = on ? (state.sortDir === 'asc' ? '▲' : '▼') : '↕';
+        th.setAttribute('aria-sort', on ? (state.sortDir === 'asc' ? 'ascending' : 'descending') : 'none');
+      });
+    }
+    function polClass(p) {
+      return 'pol-badge' + (p === 'Cái Mép' ? ' pol-caimep' : p === 'Phước An' ? ' pol-phuocan' : p === 'SP-ITC' ? ' pol-spitc' : p === 'Hiệp Phước' ? ' pol-hiepphuoc' : '');
+    }
+    function rowHtml(t) {
+      var past = t.etd < TODAY, urgent = t.cutoffISO === TODAY;
+      return '<tr class="trip-row' + (past ? ' past-trip' : '') + '" data-trip-id="' + t.id + '" tabindex="0">' +
+        '<td><span class="carrier-pill">' + esc(t.carrier) + '</span></td>' +
+        '<td class="cell-vessel">' + esc(t.vessel) + '</td>' +
+        '<td class="cell-service">' + esc(t.service) + '</td>' +
+        '<td><span class="' + polClass(t.pol) + '">' + esc(t.pol) + '</span></td>' +
+        '<td class="cell-etd">' + dmy(t.etd) + '</td>' +
+        '<td class="cell-pod">' + esc(t.pod) + '</td>' +
+        '<td class="cell-eta">' + dmy(t.eta) + '</td>' +
+        '<td class="cell-transit">' + (t.transit != null ? t.transit + ' ngày' : '—') + '</td>' +
+        '<td>' + (t.isDirect ? '<span class="badge badge-direct">Direct</span>' : '<span class="badge badge-transit">' + esc(t.routing) + '</span>') + '</td>' +
+        '<td><div class="cutoff-stack"><span class="cutoff-badge cutoff-cy' + (urgent ? ' urgent' : '') + '">CY ' + dm(t.cutoffISO) + (urgent ? ' • Hôm nay' : '') + '</span>' +
+        '<span class="cutoff-badge cutoff-si-badge">SI ' + dm(t.siCutoffISO) + '</span></div></td></tr>';
+    }
+    function renderTable() {
+      LIST = getFiltered();
+      var tb = $('#scheduleBody'), eb = $('#emptyBox');
+      if (!LIST.length) {
+        tb.innerHTML = '';
+        var p = (D.pods || []).find(function (x) { return x.name === state.pod; });
+        var pending = !ALL.length;
+        $('#emptyText').textContent = pending ? 'Chưa có lịch cho POD này, đang được cập nhật.' : 'Không tìm thấy chuyến tàu nào phù hợp với điều kiện lọc hiện tại.';
+        $('#btnResetFilters').style.display = pending ? 'none' : '';
+        eb.style.display = 'block'; return;
+      }
+      eb.style.display = 'none';
+      var grouped = state.sortBy === 'etd' || state.sortBy === 'cutoff';
+      if (!grouped) { tb.innerHTML = LIST.map(rowHtml).join(''); return; }
+      var h = '', last = '';
+      LIST.forEach(function (t) {
+        if (t.etd !== last) {
+          last = t.etd;
+          var n = LIST.filter(function (x) { return x.etd === last; }).length, past = last < TODAY;
+          h += '<tr class="group-row' + (past ? ' past-day' : '') + '"><td colspan="10"><span class="group-date">' + DOW[pd(last).getDay()] + ' ' + dm(last) + '</span><span class="group-count">· ' + n + ' chuyến</span>' +
+            (last === TODAY ? '<span class="group-today">· hôm nay</span>' : '') + (past ? '<span class="group-past-tag">· đã chạy</span>' : '') + '</td></tr>';
+        }
+        h += rowHtml(t);
+      });
+      tb.innerHTML = h;
+    }
+    function renderAll() { renderCarriers(); syncControls(); renderTable(); }
+
+    function setPod(pod) {
+      state.pod = pod; state.carrier = []; state.pol = 'ALL';
+      var CUT = TODAY;
+      ALL = D.rows.filter(function (r) { return (r.dest || 'SHEKOU') === pod && r.etd >= CUT; }).map(norm);
+      var pols = []; ALL.forEach(function (t) { if (pols.indexOf(t.pol) < 0) pols.push(t.pol); });
+      $('#polSelect').innerHTML = '<option value="ALL">Tất cả POL</option>' + pols.map(function (p) { return '<option value="' + esc(p) + '">' + esc(p) + '</option>'; }).join('');
+      $('#podSelect').value = pod;
+      document.title = 'Lịch tàu HCM → ' + pod;
+      try { history.replaceState(null, '', '#' + pod.toLowerCase().replace(/ /g, '-')); } catch (e) {}
+      save(); renderAll();
+    }
+
+    // ---------- modal ----------
+    function openModal(t) {
+      state.selected = t;
+      $('#modalCarrier').textContent = t.carrier;
+      $('#modalVessel').textContent = t.vessel;
+      $('#modalRoute').textContent = 'Hồ Chí Minh (' + t.pol + ') → ' + podLabel(t.pod);
+      $('#modalService').textContent = t.service || '—';
+      var re = $('#modalRouting'); re.textContent = t.routing; re.style.color = t.isDirect ? '#10b981' : '#f59e0b';
+      $('#modalEtd').textContent = dmy(t.etd) + ' (' + THU[pd(t.etd).getDay()] + ')';
+      $('#modalEtaTransit').textContent = t.eta ? dmy(t.eta) + (t.transit != null ? ' (' + t.transit + ' ngày)' : '') : 'Chưa công bố';
+      $('#modalTerminal').textContent = t.pol;
+      $('#modalSiCutoff').textContent = dmy(t.siCutoffISO);
+      $('#modalVgmCutoff').textContent = dmy(t.siCutoffISO);
+      $('#modalCyCutoff').textContent = dmy(t.cutoffISO);
+      $('#detailModal').classList.add('open');
+      $('#modalCloseBtn').focus();
+    }
+    function closeModal() { $('#detailModal').classList.remove('open'); }
+    var tt = null;
+    function toast(m) { $('#toastText').textContent = m; $('#toast').classList.add('show'); clearTimeout(tt); tt = setTimeout(function () { $('#toast').classList.remove('show'); }, 2600); }
+    function copyText(text, okMsg) {
+      var done = function () { toast(okMsg); };
+      var fallback = function () {
+        var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy') ? done() : toast('Không thể tự động sao chép.'); } catch (e) { toast('Không thể tự động sao chép.'); }
+        document.body.removeChild(ta);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+    }
+    function copyTrip() {
+      var t = state.selected; if (!t) return;
+      copyText([
+        'LỊCH TÀU ' + t.carrier + ' - ' + t.vessel + (t.service ? ' (' + t.service + ')' : ''),
+        '- Tuyến: Hồ Chí Minh (' + t.pol + ') -> ' + podLabel(t.pod),
+        '- ETD: ' + dmy(t.etd) + ' | ETA: ' + dmy(t.eta) + (t.transit != null ? ' (' + t.transit + ' ngày' : ' (') + ' - ' + t.routing + ')',
+        '- CY Cut-off: ' + dmy(t.cutoffISO) + ' | VGM & SI Cut-off: ' + dmy(t.siCutoffISO)
+      ].join('\n'), 'Đã sao chép thông tin lịch tàu!');
+    }
+
+    // ---------- Excel (mẫu của bạn) ----------
+    var HEAD = ['Origin', 'Cut-off Date', 'SI cut off', 'Port of Load (POL)', 'ETD', 'THU', 'POD', 'TER', 'T.s Time', 'ETA', 'Carrier', 'Service', 'T/s or Direct', 'Depot', 'VESSEL'];
+    function buildXlsx(sheets) {
+      var X = XLSX, wb = X.utils.book_new();
+      sheets.forEach(function (sh) { X.utils.book_append_sheet(wb, buildSheet(sh.pod, sh.rows), ('HCM-' + sh.pod).slice(0, 31)); });
+      return X.write(wb, { bookType: 'xlsx', type: 'array' });
+    }
+    function buildSheet(pod, rows) {
+      var X = XLSX, ws = {}, B = { style: 'thin', color: { rgb: 'BFBFBF' } }, BD = { top: B, bottom: B, left: B, right: B };
+      var F = 'Cambria', Y = { fgColor: { rgb: 'FFE699' } }, BL = { fgColor: { rgb: '9DC3E6' } };
+      var put = function (r, c, v, s, z) {
+        var a = X.utils.encode_cell({ r: r, c: c }), cell;
+        if (v instanceof Date) cell = { v: (Date.UTC(v.getFullYear(), v.getMonth(), v.getDate()) - Date.UTC(1899, 11, 30)) / 864e5, t: 'n', z: z };
+        else if (typeof v === 'number') cell = { v: v, t: 'n' };
+        else cell = { v: v == null ? '' : v, t: 's' };
+        cell.s = s; ws[a] = cell;
+      };
+      var base = { font: { name: F, sz: 12 }, border: BD };
+      for (var c = 0; c < 15; c++) {
+        put(0, c, c === 0 ? 'Ho Chi Minh, Vietnam to ' + pod : '', { font: { name: F, sz: 14, bold: true }, fill: c < 5 ? undefined : Y, alignment: { horizontal: 'center', vertical: 'center' } });
+        put(1, c, '', { fill: c < 5 ? undefined : Y });
+        put(2, c, HEAD[c], { font: { name: F, sz: 12 }, fill: BL, border: BD, alignment: { horizontal: 'center', vertical: 'center', wrapText: true } });
+      }
+      var r = 3, lastM = '';
+      rows.slice().sort(function (a, b) { return a.etd.localeCompare(b.etd); }).forEach(function (x) {
+        var m = x.etd.slice(0, 7);
+        if (m !== lastM) {
+          lastM = m;
+          for (var c2 = 0; c2 < 15; c2++) put(r, c2, c2 === 1 ? m.slice(5) + '/' + m.slice(0, 4) : '', c2 === 1 ? { font: { name: F, sz: 12, bold: true, color: { rgb: 'FFFFFF' } }, fill: { fgColor: { rgb: '222B35' } } } : { fill: Y });
+          r++;
+        }
+        var etd = pd(x.etd), red = x.pol !== 'Cát Lái';
+        var v = ['Ho Chi Minh', pd(x.cutoffISO), pd(x.siCutoffISO), x.pol, etd, THU[etd.getDay()], podCode(pod), '', x.transit == null ? '' : x.transit, x.eta ? pd(x.eta) : '', x.carrier, x.service, x.routing, 'CL', x.vessel];
+        v.forEach(function (val, ci) {
+          var s = { font: base.font, border: BD };
+          if (ci === 3 && red) s.font = { name: F, sz: 12, bold: true, color: { rgb: 'FF0000' } };
+          if (ci === 7) s.fill = Y;
+          if (ci === 8) s.alignment = { horizontal: 'right' };
+          if (ci === 1 || ci === 2) s.alignment = { horizontal: 'left' };
+          put(r, ci, val, s, ci <= 2 ? 'dd/mm h:mm' : ci === 4 ? 'dd/mm' : 'd/m');
+        });
+        r++;
+      });
+      ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 1, c: 4 } }];
+      ws['!ref'] = X.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: r - 1, c: 14 } });
+      ws['!cols'] = [18, 15, 15, 15, 8, 11, 7, 6, 7, 8, 11, 10, 10, 7, 30].map(function (w) { return { wch: w }; });
+      ws['!rows'] = [{ hpt: 22 }, { hpt: 18 }, { hpt: 32 }];
+      ws['!views'] = [{ state: 'frozen', ySplit: 3 }];
+      return ws;
+    }
+    var dl = null;
+    (function () { try { if (window.claude && window.claude.use) window.claude.use('downloads').then(function (d) { dl = d; }, function () { dl = null; }); } catch (e) {} })();
+    function exportExcel() { doExport([state.pod]); }
+    function openPodPicker() {
+      var box = $('#podPickList'), cur = state.pod;
+      box.innerHTML = (D.pods || []).map(function (p) {
+        var n = D.rows.filter(function (r) { return (r.dest || 'SHEKOU') === p.name && r.etd >= TODAY; }).length;
+        return '<label style="display:flex;gap:8px;align-items:center;padding:4px 0;cursor:pointer"><input type="checkbox" value="' + p.name + '"' + (p.name === cur ? ' checked' : '') + (n ? '' : ' disabled') + '> ' + p.name + '</label>';
+      }).join('');
+      $('#podPickModal').classList.add('open');
+    }
+    function podRows(pod) { return pod === state.pod ? LIST : D.rows.filter(function (r) { return (r.dest || 'SHEKOU') === pod && r.etd >= TODAY; }).map(norm); }
+    function doExport(pods) {
+      var sheets = pods.map(function (p) { return { pod: p, rows: podRows(p) }; }).filter(function (sh) { return sh.rows.length; });
+      if (!sheets.length) { toast('Không có dữ liệu để xuất Excel!'); return; }
+      var n = sheets.reduce(function (a, sh) { return a + sh.rows.length; }, 0);
+      var t = new Date(), name = 'Lich-tau-HCM-' + sheets.map(function (sh) { return sh.pod.replace(/ /g, '-'); }).join('-').slice(0, 120) + '-' + t.getFullYear() + p2(t.getMonth() + 1) + p2(t.getDate()) + '.xlsx';
+      var XT = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+      if (window.XLSX && dl) {
+        var blob;
+        try { blob = new Blob([buildXlsx(sheets)], { type: XT }); } catch (e) { blob = null; }
+        if (blob) {
+          dl.save({ filename: name, data: blob }).then(function () { toast('Đã tạo file Excel (' + n + ' chuyến)!'); }, function (e) { if (e && e.code === 'declined') toast('Đã huỷ tải file.'); else copyTable(sheets); });
+          return;
+        }
+      }
+      if (window.XLSX && !window.claude) {
+        try {
+          var url = URL.createObjectURL(new Blob([buildXlsx(sheets)], { type: XT }));
+          var a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 3000);
+          toast('Đã tải file Excel: ' + sheets.length + ' sheet, ' + n + ' chuyến!'); return;
+        } catch (e) {}
+      }
+      copyTable(sheets);
+    }
+    function copyTable(sheets) {
+      sheets = sheets || [{ pod: state.pod, rows: LIST }];
+      var cnt = 0, tsv = sheets.map(function (sh) { cnt += sh.rows.length; return [HEAD].concat(sh.rows.slice().sort(function (a, b) { return a.etd.localeCompare(b.etd); }).map(function (x) {
+        var e = pd(x.etd);
+        return ['Ho Chi Minh', dm(x.cutoffISO) + ' 0:00', dm(x.siCutoffISO) + ' 0:00', x.pol, dm(x.etd), THU[e.getDay()], podCode(sh.pod), '', x.transit == null ? '' : x.transit, x.eta ? dm(x.eta) : '', x.carrier, x.service, x.routing, 'CL', x.vessel];
+      })).map(function (a) { return a.join('\t'); }).join('\n'); }).join('\n\n');
+      copyText(tsv, 'Đã sao chép ' + cnt + ' chuyến — mở Excel và dán (Ctrl+V).');
+    }
+
+    // ---------- sự kiện ----------
+    $('#btnThemeToggle').addEventListener('click', function () { var on = document.body.classList.toggle('light-mode'); document.documentElement.classList.toggle('light-mode', on); save(); syncControls(); });
+    $('#podSelect').addEventListener('change', function () { setPod(this.value); });
+    $('#carrierGroup').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-carrier]'); if (!b) return;
+      var c = b.getAttribute('data-carrier');
+      var i = state.carrier.indexOf(c);
+      if (c === 'ALL') state.carrier = []; else if (i >= 0) state.carrier.splice(i, 1); else state.carrier.push(c);
+      renderAll();
+    });
+    $('#btnDirect').addEventListener('click', function () { state.routeType = state.routeType === 'DIRECT' ? 'ALL' : 'DIRECT'; renderAll(); });
+    $('#btnTransit').addEventListener('click', function () { state.routeType = state.routeType === 'TRANSIT' ? 'ALL' : 'TRANSIT'; renderAll(); });
+    $('#btnPast').addEventListener('click', function () { state.hidePast = !state.hidePast; save(); renderAll(); });
+    $('#polSelect').addEventListener('change', function () { state.pol = this.value; renderAll(); });
+    $('#searchInput').addEventListener('input', function () { state.search = this.value; syncControls(); renderTable(); });
+    $('#searchClear').addEventListener('click', function () { state.search = ''; $('#searchInput').value = ''; renderAll(); });
+    $('#btnResetFilters').addEventListener('click', function () {
+      state.carrier = []; state.routeType = 'ALL'; state.pol = 'ALL'; state.search = ''; state.hidePast = false;
+      $('#searchInput').value = ''; save(); renderAll();
+    });
+    $('#btnExportExcel').addEventListener('click', exportExcel);
+    $('#btnExportMulti').addEventListener('click', openPodPicker);
+    $('#podPickClose').addEventListener('click', function () { $('#podPickModal').classList.remove('open'); });
+    $('#podPickModal').addEventListener('click', function (e) { if (e.target === this) this.classList.remove('open'); });
+    $('#podPickGo').addEventListener('click', function () {
+      var pods = [].map.call(document.querySelectorAll('#podPickList input:checked'), function (i) { return i.value; });
+      if (!pods.length) { toast('Hãy chọn ít nhất 1 POD.'); return; }
+      $('#podPickModal').classList.remove('open'); doExport(pods);
+    });
+    document.querySelectorAll('.schedule-table thead th').forEach(function (th) {
+      th.setAttribute('tabindex', '0');
+      var go = function () {
+        var col = th.getAttribute('data-sort'); if (!col) return;
+        if (state.sortBy === col) state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc'; else { state.sortBy = col; state.sortDir = 'asc'; }
+        syncControls(); renderTable();
+      };
+      th.addEventListener('click', go);
+      th.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+    });
+    var openFrom = function (el) { var id = el.getAttribute('data-trip-id'); var t = LIST.find(function (x) { return x.id === id; }); if (t) openModal(t); };
+    $('#scheduleBody').addEventListener('click', function (e) { var tr = e.target.closest('.trip-row'); if (tr) openFrom(tr); });
+    $('#scheduleBody').addEventListener('keydown', function (e) { var tr = e.target.closest('.trip-row'); if (tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openFrom(tr); } });
+    $('#modalCloseX').addEventListener('click', closeModal);
+    $('#modalCloseBtn').addEventListener('click', closeModal);
+    $('#btnCopyInfo').addEventListener('click', copyTrip);
+    $('#detailModal').addEventListener('click', function (e) { if (e.target === this) closeModal(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
+    var fb = document.querySelector('.filter-bar');
+    var setFB = function () { document.documentElement.style.setProperty('--fb', fb.offsetHeight + 'px'); };
+    setFB(); if (window.ResizeObserver) new ResizeObserver(setFB).observe(fb);
+
+    // ---------- tải dữ liệu ----------
+    fetch('data.json', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (data) {
+      D = data; D.pods = D.pods || [{ name: 'SHEKOU', code: 'SKU', done: true }];
+      var u = new Date(D.updated);
+      $('#upd').textContent = p2(u.getDate()) + '/' + p2(u.getMonth() + 1) + '/' + u.getFullYear() + ' ' + p2(u.getHours()) + ':' + p2(u.getMinutes());
+      var ym = D.month.split('-'); $('#mon').textContent = ym[1] + '/' + ym[0];
+      $('#podSelect').innerHTML = D.pods.map(function (p) {
+        var n = D.rows.filter(function (r) { return (r.dest || 'SHEKOU') === p.name && r.etd >= TODAY; }).length;
+        return '<option value="' + esc(p.name) + '">' + esc(p.name) + ' (' + esc(p.code) + ')' + (n ? '' : ' · đang cập nhật') + '</option>';
+      }).join('');
+      var hp = decodeURIComponent(location.hash.slice(1)).replace(/-/g, ' ').toUpperCase();
+      var pod = D.pods.some(function (p) { return p.name === hp; }) ? hp : (D.pods.some(function (p) { return p.name === state.pod; }) ? state.pod : D.pods[0].name);
+      setPod(pod);
+    }).catch(function () {
+      $('#emptyText').textContent = 'Không tải được dữ liệu lịch tàu. Hãy thử tải lại trang.';
+      $('#btnResetFilters').style.display = 'none'; $('#emptyBox').style.display = 'block';
+    });
+  })();
+  </script>
+</body>
+</html>
