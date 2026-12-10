@@ -161,6 +161,27 @@
     }
 
     /* Nút chuyển Sáng/Tối gọn nhẹ trên Banner */
+    /* Công tắc ngày / đêm: nền tối = đêm (trăng, sao), nền sáng = ngày (mặt trời, mây) */
+    .theme-switch { position: relative; width: 66px; height: 32px; border-radius: 999px; border: 0; padding: 0; cursor: pointer; overflow: hidden;
+      background: linear-gradient(135deg, #0b1023, #1e293b); box-shadow: inset 0 2px 6px rgba(0,0,0,.55), 0 0 0 1px rgba(148,163,184,.25); transition: background .4s ease; flex: none; }
+    .theme-switch:focus-visible { outline: 2px solid #60a5fa; outline-offset: 2px; }
+    .ts-knob { position: absolute; top: 4px; left: 4px; width: 24px; height: 24px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #f8fafc, #cbd5e1); box-shadow: 0 0 10px rgba(226,232,240,.55);
+      transition: transform .4s cubic-bezier(.68,-.35,.27,1.35), background .4s ease, box-shadow .4s ease; }
+    .ts-crater { position: absolute; top: 6px; left: 12px; width: 5px; height: 5px; border-radius: 50%; background: #94a3b8;
+      box-shadow: -6px 7px 0 -1px #94a3b8, 2px 10px 0 -2px #94a3b8; transition: opacity .3s; }
+    .ts-stars, .ts-stars::before, .ts-stars::after { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #fff; transition: opacity .4s, transform .4s; }
+    .ts-stars { top: 8px; left: 40px; box-shadow: 9px 6px 0 #fff, 4px 14px 0 rgba(255,255,255,.7), 15px 15px 0 rgba(255,255,255,.8); }
+    .ts-stars::before { content: ""; top: 2px; left: 16px; } .ts-stars::after { content: ""; top: 10px; left: -6px; opacity: .6; }
+    .ts-cloud { position: absolute; top: 17px; left: 10px; width: 18px; height: 8px; border-radius: 8px; background: #fff; opacity: 0; transform: translateX(-12px);
+      box-shadow: 6px -4px 0 1px #fff, 12px -1px 0 0 #fff; transition: opacity .4s, transform .4s; }
+    html.light-mode .theme-switch { background: linear-gradient(135deg, #38bdf8, #0ea5e9); box-shadow: inset 0 2px 6px rgba(2,132,199,.45), 0 0 0 1px rgba(14,165,233,.35); }
+    html.light-mode .ts-knob { transform: translateX(34px); background: radial-gradient(circle at 40% 40%, #fde68a, #f59e0b); box-shadow: 0 0 0 4px rgba(253,224,71,.35), 0 0 14px rgba(251,191,36,.8); }
+    html.light-mode .ts-crater { opacity: 0; }
+    html.light-mode .ts-stars { opacity: 0; transform: translateY(-6px); }
+    html.light-mode .ts-cloud { opacity: 1; transform: translateX(0); }
+    .theme-switch:hover .ts-knob { filter: brightness(1.08); }
+
     .btn-theme-toggle {
       background-color: #334155;
       color: #ffffff;
@@ -1177,10 +1198,9 @@
             </svg>
             <span>Tải nhiều POD</span>
           </button>
-        <button type="button" id="btnThemeToggle" class="btn-theme-toggle" title="Chuyển đổi giao diện Sáng / Tối">
-          <span id="themeIcon">☀️</span>
-          <span id="themeLabel">Nền sáng</span>
-        </button>
+        <button type="button" id="btnThemeToggle" class="theme-switch" role="switch" aria-checked="false" aria-label="Chuyển nền sáng / tối" title="Chuyển nền sáng / tối">
+            <span class="ts-stars"></span><span class="ts-cloud"></span><span class="ts-knob"><span class="ts-crater"></span></span>
+          </button>
         </div>
       </div>
     </div>
@@ -1391,8 +1411,7 @@
       var ps = $('#polSelect'); ps.value = state.pol; ps.classList.toggle('has-value', state.pol !== 'ALL');
       $('#searchClear').style.display = state.search ? 'block' : 'none';
       var light = document.body.classList.contains('light-mode');
-      $('#themeIcon').textContent = light ? '🌙' : '☀️';
-      $('#themeLabel').textContent = light ? 'Nền tối' : 'Nền sáng';
+      $('#btnThemeToggle').setAttribute('aria-checked', light);
       document.querySelectorAll('.schedule-table thead th').forEach(function (th) {
         var on = th.getAttribute('data-sort') === state.sortBy, ar = th.querySelector('.sort-arrow');
         th.classList.toggle('sorted', on);
