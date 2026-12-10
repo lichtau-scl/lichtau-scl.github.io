@@ -1469,7 +1469,7 @@
       $('#modalVgmCutoff').textContent = dmy(t.siCutoffISO);
       $('#modalCyCutoff').textContent = dmy(t.cutoffISO);
       var dm_ = $('#detailModal'); dm_.classList.add('open', 'loading'); clearTimeout(openModal.t);
-      openModal.t = setTimeout(function () { dm_.classList.remove('loading'); $('#modalCloseBtn').focus(); }, 2000);
+      openModal.t = setTimeout(function () { dm_.classList.remove('loading'); $('#modalCloseBtn').focus(); }, 1000);
     }
     var PORTNAME = { KHH: 'KAOHSIUNG', SKU: 'SHEKOU', HKG: 'HONG KONG', TPP: 'TANJUNG PELEPAS', YTN: 'YANTIAN', SIN: 'SINGAPORE', NSA: 'NANSHA', XMN: 'XIAMEN', PUS: 'BUSAN', SHA: 'SHANGHAI', KAO: 'KAOHSIUNG', PKG: 'PORT KLANG' };
     function closeModal() { clearTimeout(openModal.t); $('#detailModal').classList.remove('open', 'loading'); }
