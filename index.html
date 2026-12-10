@@ -834,6 +834,12 @@
       display: flex;
     }
 
+    .modal-loading { display: none; flex-direction: column; align-items: center; gap: 14px; color: #fff; font-weight: 600; font-size: 14px; }
+    .modal-loading .spin { width: 44px; height: 44px; border-radius: 50%; border: 4px solid rgba(255,255,255,.25); border-top-color: #3b82f6; animation: mspin .8s linear infinite; }
+    @keyframes mspin { to { transform: rotate(360deg); } }
+    #detailModal.loading .modal-loading { display: flex; }
+    #detailModal.loading .modal-card { display: none; }
+
     .modal-card {
       background-color: var(--bg-surface);
       border: 1px solid var(--border-light);
@@ -1210,6 +1216,7 @@
     </div>
   </div>
   <div id="detailModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-loading" id="modalLoading" role="status" aria-live="polite"><span class="spin"></span>Đang tải thông tin tàu…</div>
     <div class="modal-card">
       <div class="modal-header">
         <div>
@@ -1454,17 +1461,18 @@
       $('#modalVessel').textContent = t.vessel;
       $('#modalRoute').textContent = 'Hồ Chí Minh (' + t.pol + ') → ' + podLabel(t.pod);
       $('#modalService').textContent = t.service || '—';
-      var re = $('#modalRouting'); re.textContent = t.routing; re.style.color = t.isDirect ? '#10b981' : '#f59e0b';
+      var re = $('#modalRouting'); re.textContent = t.routing.replace(/via (\w+)/g, function (m, c) { return 'via ' + (PORTNAME[c] || c); }); re.style.color = t.isDirect ? '#10b981' : '#f59e0b';
       $('#modalEtd').textContent = dmy(t.etd) + ' (' + THU[pd(t.etd).getDay()] + ')';
       $('#modalEtaTransit').textContent = t.eta ? dmy(t.eta) + (t.transit != null ? ' (' + t.transit + ' ngày)' : '') : 'Chưa công bố';
       $('#modalTerminal').textContent = t.pol;
       $('#modalSiCutoff').textContent = dmy(t.siCutoffISO);
       $('#modalVgmCutoff').textContent = dmy(t.siCutoffISO);
       $('#modalCyCutoff').textContent = dmy(t.cutoffISO);
-      $('#detailModal').classList.add('open');
-      $('#modalCloseBtn').focus();
+      var dm_ = $('#detailModal'); dm_.classList.add('open', 'loading'); clearTimeout(openModal.t);
+      openModal.t = setTimeout(function () { dm_.classList.remove('loading'); $('#modalCloseBtn').focus(); }, 2000);
     }
-    function closeModal() { $('#detailModal').classList.remove('open'); }
+    var PORTNAME = { KHH: 'KAOHSIUNG', SKU: 'SHEKOU', HKG: 'HONG KONG', TPP: 'TANJUNG PELEPAS', YTN: 'YANTIAN', SIN: 'SINGAPORE', NSA: 'NANSHA', XMN: 'XIAMEN', PUS: 'BUSAN', SHA: 'SHANGHAI', KAO: 'KAOHSIUNG', PKG: 'PORT KLANG' };
+    function closeModal() { clearTimeout(openModal.t); $('#detailModal').classList.remove('open', 'loading'); }
     var tt = null;
     function toast(m) { $('#toastText').textContent = m; $('#toast').classList.add('show'); clearTimeout(tt); tt = setTimeout(function () { $('#toast').classList.remove('show'); }, 2600); }
     function copyText(text, okMsg) {
@@ -1482,7 +1490,7 @@
       copyText([
         'LỊCH TÀU ' + t.carrier + ' - ' + t.vessel + (t.service ? ' (' + t.service + ')' : ''),
         '- Tuyến: Hồ Chí Minh (' + t.pol + ') -> ' + podLabel(t.pod),
-        '- ETD: ' + dmy(t.etd) + ' | ETA: ' + dmy(t.eta) + (t.transit != null ? ' (' + t.transit + ' ngày' : ' (') + ' - ' + t.routing + ')',
+        '- ETD: ' + dmy(t.etd) + ' | ETA: ' + dmy(t.eta) + (t.transit != null ? ' (' + t.transit + ' ngày' : ' (') + ' - ' + $('#modalRouting').textContent + ')',
         '- CY Cut-off: ' + dmy(t.cutoffISO) + ' | VGM & SI Cut-off: ' + dmy(t.siCutoffISO)
       ].join('\n'), 'Đã sao chép thông tin lịch tàu!');
     }
