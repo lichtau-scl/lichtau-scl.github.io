@@ -513,6 +513,22 @@
     }
 
     /* Thanh tiêu đề nhóm theo ngày ETD */
+    .month-row td {
+      background: linear-gradient(90deg, rgba(37, 99, 235, 0.28), rgba(37, 99, 235, 0.04));
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      padding: 12px 14px;
+      border-top: 2px solid #2563eb;
+    }
+    .month-count {
+      margin-left: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
     .group-row td {
       background-color: var(--bg-group-bar);
       padding: 6px 14px;
@@ -1398,8 +1414,14 @@
       eb.style.display = 'none';
       var grouped = state.sortBy === 'etd' || state.sortBy === 'cutoff';
       if (!grouped) { tb.innerHTML = LIST.map(rowHtml).join(''); return; }
-      var h = '', last = '';
+      var h = '', last = '', lastM = '';
       LIST.forEach(function (t) {
+        var m = t.etd.slice(0, 7);
+        if (m !== lastM) {
+          lastM = m;
+          var nm = LIST.filter(function (x) { return x.etd.slice(0, 7) === m; }).length;
+          h += '<tr class="month-row"><td colspan="10">Tháng ' + m.slice(5) + '/' + m.slice(0, 4) + '<span class="month-count">' + nm + ' chuyến</span></td></tr>';
+        }
         if (t.etd !== last) {
           last = t.etd;
           var n = LIST.filter(function (x) { return x.etd === last; }).length, past = last < TODAY;
@@ -1416,6 +1438,7 @@
       state.pod = pod; state.carrier = []; state.pol = 'ALL';
       var CUT = TODAY;
       ALL = D.rows.filter(function (r) { return (r.dest || 'SHEKOU') === pod && r.etd >= CUT; }).map(norm);
+      if (ALL.length) { var ms = ALL.map(function (t) { return t.etd.slice(0, 7); }).sort(), f = function (m) { return m.slice(5) + '/' + m.slice(0, 4); }; $('#mon').textContent = f(ms[0]) + (ms[ms.length - 1] !== ms[0] ? ' – ' + f(ms[ms.length - 1]) : ''); }
       var pols = []; ALL.forEach(function (t) { if (pols.indexOf(t.pol) < 0) pols.push(t.pol); });
       $('#polSelect').innerHTML = '<option value="ALL">Tất cả POL</option>' + pols.map(function (p) { return '<option value="' + esc(p) + '">' + esc(p) + '</option>'; }).join('');
       $('#podSelect').value = pod;
