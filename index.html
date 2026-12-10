@@ -427,6 +427,7 @@
     }
 
     /* Nút Tải Excel */
+    .btn-excel, .btn-theme-toggle { height: 32px; box-sizing: border-box; line-height: 1; vertical-align: middle; }
     .btn-excel {
       background-color: var(--accent-green);
       color: #ffffff;
@@ -1163,20 +1164,20 @@
         </div>
 
         <!-- Nút Tải Excel -->
-        <div>
+        <div style="display:flex;align-items:center;gap:6px">
           <button type="button" id="btnExportExcel" class="btn-excel">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
             </svg>
             <span>Tải Excel</span>
           </button>
-          <button type="button" id="btnExportMulti" class="btn-excel" style="margin-left:6px">
+          <button type="button" id="btnExportMulti" class="btn-excel">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
             </svg>
             <span>Tải nhiều POD</span>
           </button>
-        <button type="button" id="btnThemeToggle" class="btn-theme-toggle" style="margin-left:6px" title="Chuyển đổi giao diện Sáng / Tối">
+        <button type="button" id="btnThemeToggle" class="btn-theme-toggle" title="Chuyển đổi giao diện Sáng / Tối">
           <span id="themeIcon">☀️</span>
           <span id="themeLabel">Nền sáng</span>
         </button>
