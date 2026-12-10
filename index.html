@@ -1111,9 +1111,6 @@
               <span class="indicator-dot"></span>
               <span>Transit</span>
             </button>
-            <button type="button" id="btnPast" class="btn-route past-toggle" aria-pressed="false">
-              <span>Ẩn chuyến đã chạy</span>
-            </button>
           </div>
 
           <div class="divider-v"></div>
@@ -1286,7 +1283,7 @@
     var state = { pod: 'SHEKOU', carrier: [], routeType: 'ALL', pol: 'ALL', search: '', hidePast: false, sortBy: 'etd', sortDir: 'asc', selected: null };
     try {
       var sv = JSON.parse(localStorage.getItem('lt2') || 'null');
-      if (sv) { if (sv.pod) state.pod = sv.pod; state.hidePast = !!sv.hidePast; if (sv.light) { document.body.classList.add('light-mode'); document.documentElement.classList.add('light-mode'); } }
+      if (sv) { if (sv.pod) state.pod = sv.pod; if (sv.light) { document.body.classList.add('light-mode'); document.documentElement.classList.add('light-mode'); } }
     } catch (e) {}
     function save() { try { localStorage.setItem('lt2', JSON.stringify({ pod: state.pod, hidePast: state.hidePast, light: document.body.classList.contains('light-mode') })); } catch (e) {} }
 
@@ -1357,7 +1354,6 @@
       $('#btnTransit').className = 'btn-route' + (state.routeType === 'TRANSIT' ? ' active-transit' : '');
       $('#btnDirect').setAttribute('aria-pressed', state.routeType === 'DIRECT');
       $('#btnTransit').setAttribute('aria-pressed', state.routeType === 'TRANSIT');
-      var bp = $('#btnPast'); bp.classList.toggle('on', state.hidePast); bp.setAttribute('aria-pressed', state.hidePast);
       var ps = $('#polSelect'); ps.value = state.pol; ps.classList.toggle('has-value', state.pol !== 'ALL');
       $('#searchClear').style.display = state.search ? 'block' : 'none';
       var light = document.body.classList.contains('light-mode');
@@ -1575,7 +1571,6 @@
     });
     $('#btnDirect').addEventListener('click', function () { state.routeType = state.routeType === 'DIRECT' ? 'ALL' : 'DIRECT'; renderAll(); });
     $('#btnTransit').addEventListener('click', function () { state.routeType = state.routeType === 'TRANSIT' ? 'ALL' : 'TRANSIT'; renderAll(); });
-    $('#btnPast').addEventListener('click', function () { state.hidePast = !state.hidePast; save(); renderAll(); });
     $('#polSelect').addEventListener('change', function () { state.pol = this.value; renderAll(); });
     $('#searchInput').addEventListener('input', function () { state.search = this.value; syncControls(); renderTable(); });
     $('#searchClear').addEventListener('click', function () { state.search = ''; $('#searchInput').value = ''; renderAll(); });
