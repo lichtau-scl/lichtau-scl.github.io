@@ -144,6 +144,14 @@
       border-color: #ffffff;
     }
 
+    .pod-select optgroup {
+      background-color: #1e293b;
+      color: #fbbf24;
+      font-size: 13px;
+      font-weight: 800;
+      font-style: normal;
+    }
+
     .pod-select option {
       background-color: #0f172a;
       color: #f8fafc;
@@ -1696,9 +1704,17 @@
       var u = new Date(D.updated);
       $('#upd').textContent = p2(u.getDate()) + '/' + p2(u.getMonth() + 1) + '/' + u.getFullYear() + ' ' + p2(u.getHours()) + ':' + p2(u.getMinutes());
       var ym = D.month.split('-'); $('#mon').textContent = ym[1] + '/' + ym[0];
-      $('#podSelect').innerHTML = D.pods.map(function (p) {
+      var REGION = [['Trung Quốc (China)', 'SHEKOU XIAMEN HUANGPU ZHAOQING NANSHA ZHANJIANG QINZHOU BEICUN WUHAN WUHU CHONGQING SHANGHAI XINGANG DALIAN YANGPU'],
+        ['Philippines', 'MANILA CAGAYAN CEBU DAVAO SUBIC BATANGAS ILOILO ZAMBOANGA GENERAL_SANTOS'],
+        ['Hàn Quốc (Korea)', 'POHANG']];
+      var regOf = function (name) { var k = name.replace(/ /g, '_'); for (var i = 0; i < REGION.length; i++) if ((' ' + REGION[i][1] + ' ').indexOf(' ' + k + ' ') >= 0) return i; return REGION.length; };
+      var opt = function (p) {
         var n = D.rows.filter(function (r) { return (r.dest || 'SHEKOU') === p.name && r.etd >= TODAY; }).length;
         return '<option value="' + esc(p.name) + '">' + esc(p.name) + ' (' + esc(p.code) + ')' + (n ? '' : ' · đang cập nhật') + '</option>';
+      };
+      $('#podSelect').innerHTML = REGION.concat([['Khác', '']]).map(function (g, i) {
+        var ps = D.pods.filter(function (p) { return regOf(p.name) === i; });
+        return ps.length ? '<optgroup label="' + g[0] + '">' + ps.map(opt).join('') + '</optgroup>' : '';
       }).join('');
       var hp = decodeURIComponent(location.hash.slice(1)).replace(/-/g, ' ').toUpperCase();
       var pod = D.pods.some(function (p) { return p.name === hp; }) ? hp : (D.pods.some(function (p) { return p.name === state.pod; }) ? state.pod : D.pods[0].name);
