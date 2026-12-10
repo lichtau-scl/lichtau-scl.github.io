@@ -162,13 +162,14 @@
 
     /* Nút chuyển Sáng/Tối gọn nhẹ trên Banner */
     .btn-theme-toggle {
-      background-color: rgba(15, 23, 42, 0.28);
+      background-color: #334155;
       color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      border-radius: 8px;
+      border: none;
+      border-radius: 7px;
       padding: 6px 12px;
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
+      white-space: nowrap;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -177,7 +178,7 @@
     }
 
     .btn-theme-toggle:hover {
-      background-color: rgba(15, 23, 42, 0.45);
+      background-color: #1e293b;
     }
 
     .hero-meta {
@@ -1107,10 +1108,6 @@
           </div>
         </div>
 
-        <button type="button" id="btnThemeToggle" class="btn-theme-toggle" title="Chuyển đổi giao diện Sáng / Tối">
-          <span id="themeIcon">☀️</span>
-          <span id="themeLabel">Nền sáng</span>
-        </button>
       </div>
 
       <div class="hero-meta">
@@ -1179,6 +1176,10 @@
             </svg>
             <span>Tải nhiều POD</span>
           </button>
+        <button type="button" id="btnThemeToggle" class="btn-theme-toggle" style="margin-left:6px" title="Chuyển đổi giao diện Sáng / Tối">
+          <span id="themeIcon">☀️</span>
+          <span id="themeLabel">Nền sáng</span>
+        </button>
         </div>
       </div>
     </div>
