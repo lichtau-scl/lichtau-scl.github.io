@@ -161,39 +161,43 @@
     }
 
     /* Nút chuyển Sáng/Tối gọn nhẹ trên Banner */
-    /* Công tắc ngày / đêm dễ thương: đêm = trăng ngủ "zz" + sao, ngày = mặt trời cười + mây */
-    .theme-switch { position: relative; width: 74px; height: 34px; border-radius: 999px; border: 0; padding: 0; cursor: pointer; overflow: hidden; flex: none;
-      background: linear-gradient(135deg, #312e81, #1e1b4b); box-shadow: inset 0 2px 6px rgba(0,0,0,.5), 0 0 0 2px rgba(196,181,253,.35); transition: background .45s ease, box-shadow .45s ease; }
-    .theme-switch:focus-visible { outline: 2px solid #a5b4fc; outline-offset: 2px; }
-    .theme-switch:active .ts-knob { width: 30px; }
-    .ts-knob { position: absolute; top: 4px; left: 4px; width: 26px; height: 26px; border-radius: 50%;
-      background: radial-gradient(circle at 35% 35%, #fefce8, #e9d5ff); box-shadow: 0 0 10px rgba(233,213,255,.7);
-      transition: transform .5s cubic-bezier(.68,-.45,.27,1.45), width .2s, background .45s, box-shadow .45s; }
-    /* mắt: đêm nhắm (gạch cong), ngày mở (chấm tròn) */
-    .ts-knob::before { content: ""; position: absolute; top: 10px; left: 7px; width: 4px; height: 2px; border-radius: 0 0 4px 4px; border-bottom: 1.5px solid #6d28d9;
-      box-shadow: 8px 0 0 -0px transparent; transition: all .35s; }
-    .ts-knob::after { content: ""; position: absolute; top: 10px; left: 15px; width: 4px; height: 2px; border-radius: 0 0 4px 4px; border-bottom: 1.5px solid #6d28d9; transition: all .35s; }
-    /* má hồng + miệng */
-    .ts-crater { position: absolute; top: 15px; left: 4px; width: 4px; height: 3px; border-radius: 50%; background: #f9a8d4; box-shadow: 14px 0 0 #f9a8d4; }
-    .ts-crater::after { content: ""; position: absolute; top: 1px; left: 6px; width: 6px; height: 3px; border-bottom: 1.5px solid #6d28d9; border-radius: 0 0 6px 6px; transition: all .35s; }
-    .ts-stars, .ts-stars::before, .ts-stars::after { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #fde68a; transition: opacity .45s, transform .45s; animation: twinkle 2.4s ease-in-out infinite; }
-    .ts-stars { top: 7px; left: 46px; box-shadow: 12px 5px 0 #fff, 6px 17px 0 #fde68a, 18px 15px 0 #fff; }
-    .ts-stars::before { content: ""; top: 4px; left: 6px; animation-delay: .8s; }
-    .ts-stars::after { content: "z"; width: auto; height: auto; background: none; top: -2px; left: -12px; color: #c4b5fd; font: 700 9px/1 sans-serif; animation: snooze 2.2s ease-in-out infinite; }
-    @keyframes twinkle { 50% { opacity: .35; } }
-    @keyframes snooze { 0% { transform: translate(0, 4px) scale(.7); opacity: 0; } 40% { opacity: 1; } 100% { transform: translate(4px, -4px) scale(1.1); opacity: 0; } }
-    .ts-cloud { position: absolute; top: 19px; left: 9px; width: 20px; height: 9px; border-radius: 9px; background: #fff; opacity: 0; transform: translateX(-16px);
-      box-shadow: 6px -5px 0 1px #fff, 13px -2px 0 0 #fff; transition: opacity .45s, transform .6s ease; }
-    html.light-mode .theme-switch { background: linear-gradient(135deg, #7dd3fc, #38bdf8); box-shadow: inset 0 2px 6px rgba(2,132,199,.35), 0 0 0 2px rgba(254,240,138,.6); }
-    html.light-mode .ts-knob { transform: translateX(40px); background: radial-gradient(circle at 40% 38%, #fef08a, #fbbf24); box-shadow: 0 0 0 4px rgba(254,240,138,.45), 0 0 16px rgba(251,191,36,.85); animation: sunspin 6s linear infinite; }
-    html.light-mode .theme-switch:active .ts-knob { transform: translateX(36px); }
-    html.light-mode .ts-knob::before, html.light-mode .ts-knob::after { height: 4px; border: 0; border-radius: 50%; background: #78350f; top: 9px; }
-    html.light-mode .ts-crater::after { border-color: #78350f; width: 7px; height: 4px; left: 5px; }
-    html.light-mode .ts-stars { opacity: 0; transform: translateY(-8px); }
-    html.light-mode .ts-cloud { opacity: 1; transform: translateX(0); animation: drift 3s ease-in-out infinite; }
-    @keyframes drift { 50% { transform: translateX(3px); } }
-    @keyframes sunspin { 0%, 100% { box-shadow: 0 0 0 4px rgba(254,240,138,.45), 0 0 14px rgba(251,191,36,.8); } 50% { box-shadow: 0 0 0 6px rgba(254,240,138,.3), 0 0 20px rgba(251,191,36,.95); } }
-    .theme-switch:hover .ts-knob { filter: brightness(1.06); }
+    /* Công tắc ngày / đêm kiểu kính mờ: Day = nút trái cam, Night = nút phải xanh */
+    .theme-switch { position: relative; width: 104px; height: 36px; border-radius: 999px; padding: 0; cursor: pointer; overflow: hidden; flex: none;
+      background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.05)); border: 1px solid rgba(255,255,255,.35);
+      box-shadow: inset 0 1px 1px rgba(255,255,255,.55), inset 0 -2px 6px rgba(0,0,0,.18), 0 4px 14px rgba(0,0,0,.25);
+      -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+    html.light-mode .theme-switch { background: linear-gradient(180deg, rgba(241,245,249,.95), rgba(203,213,225,.75)); border-color: rgba(255,255,255,.9);
+      box-shadow: inset 0 1px 2px #fff, inset 0 -2px 6px rgba(100,116,139,.25), 0 4px 12px rgba(100,116,139,.35); }
+    .theme-switch:focus-visible { outline: 2px solid #60a5fa; outline-offset: 2px; }
+    .ts-glow { position: absolute; top: -10px; width: 86px; height: 56px; border-radius: 50%; filter: blur(9px); pointer-events: none;
+      left: 34px; background: radial-gradient(circle at 70% 50%, #1d4ed8 0%, #3b82f6 35%, rgba(56,189,248,.55) 60%, transparent 75%);
+      transition: left .55s cubic-bezier(.65,0,.35,1), background .55s ease; }
+    html.light-mode .ts-glow { left: -18px; background: radial-gradient(circle at 30% 50%, #f97316 0%, #fb923c 35%, rgba(250,204,21,.6) 60%, transparent 75%); }
+    .ts-label { position: absolute; top: 50%; font: 600 14px/1 "Be Vietnam Pro", system-ui, sans-serif; letter-spacing: .02em; color: rgba(255,255,255,.92);
+      text-shadow: 0 1px 2px rgba(0,0,0,.25); transition: opacity .4s ease, transform .5s cubic-bezier(.65,0,.35,1); pointer-events: none; }
+    .ts-l-night { left: 14px; transform: translateY(-50%); }
+    .ts-l-day { right: 16px; transform: translate(14px, -50%); opacity: 0; }
+    html.light-mode .ts-l-night { opacity: 0; transform: translate(-14px, -50%); }
+    html.light-mode .ts-l-day { opacity: 1; transform: translateY(-50%); color: #fff; text-shadow: 0 1px 3px rgba(100,116,139,.6); }
+    .ts-knob { position: absolute; top: 3px; left: 3px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+      transform: translateX(68px); background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.55), rgba(255,255,255,.12) 60%);
+      border: 1px solid rgba(255,255,255,.55); box-shadow: inset 0 1px 2px rgba(255,255,255,.8), 0 2px 8px rgba(29,78,216,.55), 0 0 14px rgba(59,130,246,.6);
+      -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); transition: transform .55s cubic-bezier(.68,-.4,.27,1.4), box-shadow .55s ease; }
+    html.light-mode .ts-knob { transform: translateX(0); box-shadow: inset 0 1px 2px rgba(255,255,255,.8), 0 2px 8px rgba(234,88,12,.5), 0 0 14px rgba(251,146,60,.65); }
+    .theme-switch:active .ts-knob { transform: translateX(68px) scale(.9); }
+    html.light-mode .theme-switch:active .ts-knob { transform: translateX(0) scale(.9); }
+    .ts-knob svg { position: absolute; width: 19px; height: 19px; filter: drop-shadow(0 0 3px rgba(255,255,255,.8)); transition: opacity .4s ease, transform .55s cubic-bezier(.68,-.4,.27,1.4); }
+    .ts-sun { opacity: 0; transform: rotate(-90deg) scale(.4); }
+    .ts-moon { opacity: 1; transform: rotate(0) scale(1); animation: moonbob 3.2s ease-in-out infinite; }
+    html.light-mode .ts-sun { opacity: 1; transform: rotate(0) scale(1); }
+    html.light-mode .ts-sun g { animation: rays 8s linear infinite; transform-origin: 12px 12px; }
+    html.light-mode .ts-moon { opacity: 0; transform: rotate(90deg) scale(.4); animation: none; }
+    .ts-spark { transform-origin: 18.6px 7.7px; animation: spark 1.8s ease-in-out infinite; }
+    @keyframes rays { to { transform: rotate(360deg); } }
+    @keyframes moonbob { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(8deg); } }
+    @keyframes spark { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .2; transform: scale(.4); } }
+    @keyframes glowpulse { 50% { opacity: .75; } }
+    .ts-glow { animation: glowpulse 3s ease-in-out infinite; }
     @media (prefers-reduced-motion: reduce) { .theme-switch *, .theme-switch *::before, .theme-switch *::after { animation: none !important; transition: none !important; } }
 
     .btn-theme-toggle {
@@ -462,7 +466,7 @@
     }
 
     /* Nút Tải Excel */
-    .btn-excel, .btn-theme-toggle { height: 32px; box-sizing: border-box; line-height: 1; vertical-align: middle; }
+    .btn-excel, .btn-theme-toggle { height: 34px; box-sizing: border-box; line-height: 1; vertical-align: middle; }
     .btn-excel {
       background-color: var(--accent-green);
       color: #ffffff;
@@ -1213,7 +1217,12 @@
             <span>Tải nhiều POD</span>
           </button>
         <button type="button" id="btnThemeToggle" class="theme-switch" role="switch" aria-checked="false" aria-label="Chuyển nền sáng / tối" title="Chuyển nền sáng / tối">
-            <span class="ts-stars"></span><span class="ts-cloud"></span><span class="ts-knob"><span class="ts-crater"></span></span>
+            <span class="ts-glow"></span>
+            <span class="ts-label ts-l-day">Day</span><span class="ts-label ts-l-night">Night</span>
+            <span class="ts-knob">
+              <svg class="ts-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="#fff"/><g stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g></svg>
+              <svg class="ts-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 3.2a8.6 8.6 0 1 0 5.3 13.9A7.2 7.2 0 0 1 15.5 3.2z" fill="#fff"/><path class="ts-spark" d="M18.6 6.2l.55 1.45 1.45.55-1.45.55-.55 1.45-.55-1.45-1.45-.55 1.45-.55z" fill="#fff"/></svg>
+            </span>
           </button>
         </div>
       </div>
