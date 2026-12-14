@@ -1533,7 +1533,7 @@
       var dm_ = $('#detailModal'); dm_.classList.add('open', 'loading'); clearTimeout(openModal.t);
       openModal.t = setTimeout(function () { dm_.classList.remove('loading'); $('#modalCloseBtn').focus(); }, 500);
     }
-    var PORTNAME = { KHH: 'KAOHSIUNG', SKU: 'SHEKOU', HKG: 'HONG KONG', TPP: 'TANJUNG PELEPAS', YTN: 'YANTIAN', SIN: 'SINGAPORE', NSA: 'NANSHA', XMN: 'XIAMEN', PUS: 'BUSAN', SHA: 'SHANGHAI', KAO: 'KAOHSIUNG', PKG: 'PORT KLANG' };
+    var PORTNAME = { KHH: 'KAOHSIUNG', SKU: 'SHEKOU', HKG: 'HONG KONG', TPP: 'TANJUNG PELEPAS', YTN: 'YANTIAN', SIN: 'SINGAPORE', NSA: 'NANSHA', XMN: 'XIAMEN', PUS: 'BUSAN', SHA: 'SHANGHAI', KAO: 'KAOHSIUNG', PKG: 'PORT KLANG', NGB: 'NINGBO', CMB: 'COLOMBO', JEA: 'JEBEL ALI', SLL: 'SALALAH', KHI: 'KARACHI', NSH: 'NHAVA SHEVA', MUN: 'MUNDRA', WSP: 'WESTPORT', KLF: 'KHOR FAKKAN', JED: 'JEDDAH', DMM: 'DAMMAM' };
     function closeModal() { clearTimeout(openModal.t); $('#detailModal').classList.remove('open', 'loading'); }
     var tt = null;
     function toast(m) { $('#toastText').textContent = m; $('#toast').classList.add('show'); clearTimeout(tt); tt = setTimeout(function () { $('#toast').classList.remove('show'); }, 2600); }
@@ -1730,7 +1730,8 @@
       var ym = D.month.split('-'); $('#mon').textContent = ym[1] + '/' + ym[0];
       var REGION = window.REGION = [['China', 'SHEKOU XIAMEN HUANGPU ZHAOQING NANSHA ZHANJIANG QINZHOU BEICUN WUHAN WUHU CHONGQING SHANGHAI XINGANG DALIAN YANGPU'],
         ['Philippines', 'MANILA CAGAYAN CEBU DAVAO SUBIC BATANGAS ILOILO ZAMBOANGA GENERAL_SANTOS'],
-        ['Korea', 'POHANG']];
+        ['Korea', 'POHANG'],
+        ['Middle East', 'JEDDAH JEBEL_ALI SHUAIBA HAMAD']];
       var regOf = window.regOf = function (name) { var k = name.replace(/ /g, '_'); for (var i = 0; i < REGION.length; i++) if ((' ' + REGION[i][1] + ' ').indexOf(' ' + k + ' ') >= 0) return i; return REGION.length; };
       var opt = function (p) {
         var n = D.rows.filter(function (r) { return (r.dest || 'SHEKOU') === p.name && r.etd >= TODAY; }).length;
