@@ -1608,10 +1608,25 @@
     function exportExcel() { doExport([state.pod]); }
     function openPodPicker() {
       var box = $('#podPickList'), cur = state.pod;
-      box.innerHTML = (D.pods || []).map(function (p) {
+      var item = function (p) {
         var n = D.rows.filter(function (r) { return (r.dest || 'SHEKOU') === p.name && r.etd >= TODAY; }).length;
-        return '<label style="display:flex;gap:8px;align-items:center;padding:4px 0;cursor:pointer"><input type="checkbox" value="' + p.name + '"' + (p.name === cur ? ' checked' : '') + (n ? '' : ' disabled') + '> ' + p.name + '</label>';
+        return '<label style="display:flex;gap:8px;align-items:center;padding:4px 0;cursor:pointer"><input type="checkbox" class="pp-pod" value="' + p.name + '"' + (p.name === cur ? ' checked' : '') + (n ? '' : ' disabled') + '> ' + p.name + '</label>';
+      };
+      var RG = (window.REGION || []).concat([['Khác', '']]);
+      box.innerHTML = RG.map(function (g, i) {
+        var ps = (D.pods || []).filter(function (p) { return (window.regOf ? window.regOf(p.name) : RG.length - 1) === i; });
+        if (!ps.length) return '';
+        return '<div class="pp-group" style="grid-column:1/-1;margin:10px 0 2px;padding:6px 10px;border-radius:8px;background:rgba(37,99,235,.18);border-left:3px solid #facc15;display:flex;align-items:center;justify-content:space-between;font-weight:700">'
+          + '<span>' + esc(g[0]) + ' · ' + ps.length + ' POD</span>'
+          + '<label style="display:flex;gap:6px;align-items:center;font-weight:500;font-size:13px;cursor:pointer"><input type="checkbox" class="pp-all" data-g="' + i + '"> Chọn tất cả</label></div>'
+          + ps.map(function (p) { return item(p).replace('class="pp-pod"', 'class="pp-pod" data-g="' + i + '"'); }).join('');
       }).join('');
+      [].forEach.call(box.querySelectorAll('.pp-all'), function (a) {
+        a.addEventListener('change', function () {
+          var g = a.getAttribute('data-g');
+          [].forEach.call(box.querySelectorAll('.pp-pod[data-g="' + g + '"]:not(:disabled)'), function (c) { c.checked = a.checked; });
+        });
+      });
       $('#podPickModal').classList.add('open');
     }
     function podRows(pod) { return pod === state.pod ? LIST : D.rows.filter(function (r) { return (r.dest || 'SHEKOU') === pod && r.etd >= TODAY; }).map(norm); }
@@ -1672,7 +1687,7 @@
     $('#podPickClose').addEventListener('click', function () { $('#podPickModal').classList.remove('open'); });
     $('#podPickModal').addEventListener('click', function (e) { if (e.target === this) this.classList.remove('open'); });
     $('#podPickGo').addEventListener('click', function () {
-      var pods = [].map.call(document.querySelectorAll('#podPickList input:checked'), function (i) { return i.value; });
+      var pods = [].map.call(document.querySelectorAll('#podPickList input.pp-pod:checked'), function (i) { return i.value; });
       if (!pods.length) { toast('Hãy chọn ít nhất 1 POD.'); return; }
       $('#podPickModal').classList.remove('open'); doExport(pods);
     });
@@ -1704,10 +1719,10 @@
       var u = new Date(D.updated);
       $('#upd').textContent = p2(u.getDate()) + '/' + p2(u.getMonth() + 1) + '/' + u.getFullYear() + ' ' + p2(u.getHours()) + ':' + p2(u.getMinutes());
       var ym = D.month.split('-'); $('#mon').textContent = ym[1] + '/' + ym[0];
-      var REGION = [['Trung Quốc (China)', 'SHEKOU XIAMEN HUANGPU ZHAOQING NANSHA ZHANJIANG QINZHOU BEICUN WUHAN WUHU CHONGQING SHANGHAI XINGANG DALIAN YANGPU'],
+      var REGION = window.REGION = [['Trung Quốc (China)', 'SHEKOU XIAMEN HUANGPU ZHAOQING NANSHA ZHANJIANG QINZHOU BEICUN WUHAN WUHU CHONGQING SHANGHAI XINGANG DALIAN YANGPU'],
         ['Philippines', 'MANILA CAGAYAN CEBU DAVAO SUBIC BATANGAS ILOILO ZAMBOANGA GENERAL_SANTOS'],
         ['Hàn Quốc (Korea)', 'POHANG']];
-      var regOf = function (name) { var k = name.replace(/ /g, '_'); for (var i = 0; i < REGION.length; i++) if ((' ' + REGION[i][1] + ' ').indexOf(' ' + k + ' ') >= 0) return i; return REGION.length; };
+      var regOf = window.regOf = function (name) { var k = name.replace(/ /g, '_'); for (var i = 0; i < REGION.length; i++) if ((' ' + REGION[i][1] + ' ').indexOf(' ' + k + ' ') >= 0) return i; return REGION.length; };
       var opt = function (p) {
         var n = D.rows.filter(function (r) { return (r.dest || 'SHEKOU') === p.name && r.etd >= TODAY; }).length;
         return '<option value="' + esc(p.name) + '">' + esc(p.name) + ' (' + esc(p.code) + ')' + (n ? '' : ' · đang cập nhật') + '</option>';
