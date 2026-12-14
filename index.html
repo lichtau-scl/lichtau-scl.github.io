@@ -1376,6 +1376,8 @@
       if (/^via /i.test(r.ts || '')) return r.ts.replace(/via (\S+)/gi, function (m, p) { return 'via ' + p.toUpperCase(); });
       var m = /\b([A-Z]{3})\b/.exec(r.ts || ''); return m ? 'via ' + m[1] : 'T/S';
     }
+    // TER (Manila): YML/WHL/TSL vào cả North & South Manila, hãng khác chỉ North
+    function terOf(pod, c) { return pod === 'MANILA' ? (['YML', 'WHL', 'TSL'].indexOf(c) >= 0 ? 'N.Manila/ S.Manila' : 'N.Manila') : ''; }
     function norm(r, i) {
       var carrier = r.c || r.h;
       var service = r.svc || r.r || '';
@@ -1387,7 +1389,8 @@
         id: 't' + i, carrier: carrier, vessel: r.v, service: service, pol: r.pol || 'Cát Lái',
         etd: r.etd, pod: r.dest || state.pod, eta: r.eta || '', transit: transit,
         routing: routing(r), isDirect: isDirect(r),
-        cutoffISO: addD(r.etd, -1), siCutoffISO: addD(r.etd, -2), note: r.note || ''
+        cutoffISO: addD(r.etd, -1), siCutoffISO: addD(r.etd, -2), note: r.note || '',
+        icdISO: (r.pol && r.pol !== 'Cát Lái') ? addD(r.etd, -2) : '', ter: terOf(r.dest || state.pod, carrier)
       };
     }
     function podLabel(name) { var p = (D.pods || []).find(function (x) { return x.name === name; }); return name + (p && p.code ? ' (' + p.code + ')' : ''); }
@@ -1463,7 +1466,8 @@
         '<td class="cell-transit">' + (t.transit != null ? t.transit + ' ngày' : '—') + '</td>' +
         '<td>' + (t.isDirect ? '<span class="badge badge-direct">Direct</span>' : '<span class="badge badge-transit">' + esc(t.routing) + '</span>') + '</td>' +
         '<td><div class="cutoff-stack"><span class="cutoff-badge cutoff-cy' + (urgent ? ' urgent' : '') + '">CY ' + dm(t.cutoffISO) + (urgent ? ' • Hôm nay' : '') + '</span>' +
-        '<span class="cutoff-badge cutoff-si-badge">SI ' + dm(t.siCutoffISO) + '</span></div></td></tr>';
+        '<span class="cutoff-badge cutoff-si-badge">SI ' + dm(t.siCutoffISO) + '</span>' +
+        (t.icdISO ? '<span class="cutoff-badge cutoff-si-badge">ICD ' + dm(t.icdISO) + '</span>' : '') + '</div></td></tr>';
     }
     function renderTable() {
       LIST = getFiltered();
@@ -1554,7 +1558,7 @@
     }
 
     // ---------- Excel (mẫu của bạn) ----------
-    var HEAD = ['Origin', 'Cut-off Date', 'SI cut off', 'Port of Load (POL)', 'ETD', 'THU', 'POD', 'TER', 'T.s Time', 'ETA', 'Carrier', 'Service', 'T/s or Direct', 'Depot', 'VESSEL'];
+    var HEAD = ['Origin', 'Cut-off ICD', 'Cut-off CY', 'SI cut off', 'Port of Load (POL)', 'ETD', 'THU', 'POD', 'TER', 'T.s Time', 'ETA', 'Carrier', 'Service', 'T/s or Direct', 'Depot', 'VESSEL'];
     function buildXlsx(sheets) {
       var X = XLSX, wb = X.utils.book_new();
       sheets.forEach(function (sh) { X.utils.book_append_sheet(wb, buildSheet(sh.pod, sh.rows), ('HCM-' + sh.pod).slice(0, 31)); });
@@ -1571,9 +1575,9 @@
         cell.s = s; ws[a] = cell;
       };
       var base = { font: { name: F, sz: 12 }, border: BD };
-      for (var c = 0; c < 15; c++) {
-        put(0, c, c === 0 ? 'Ho Chi Minh, Vietnam to ' + pod : '', { font: { name: F, sz: 14, bold: true }, fill: c < 5 ? undefined : Y, alignment: { horizontal: 'center', vertical: 'center' } });
-        put(1, c, '', { fill: c < 5 ? undefined : Y });
+      for (var c = 0; c < 16; c++) {
+        put(0, c, c === 0 ? 'Ho Chi Minh, Vietnam to ' + pod : '', { font: { name: F, sz: 14, bold: true }, fill: c < 6 ? undefined : Y, alignment: { horizontal: 'center', vertical: 'center' } });
+        put(1, c, '', { fill: c < 6 ? undefined : Y });
         put(2, c, HEAD[c], { font: { name: F, sz: 12 }, fill: BL, border: BD, alignment: { horizontal: 'center', vertical: 'center', wrapText: true } });
       }
       var r = 3, lastM = '';
@@ -1581,24 +1585,24 @@
         var m = x.etd.slice(0, 7);
         if (m !== lastM) {
           lastM = m;
-          for (var c2 = 0; c2 < 15; c2++) put(r, c2, c2 === 1 ? m.slice(5) + '/' + m.slice(0, 4) : '', c2 === 1 ? { font: { name: F, sz: 12, bold: true, color: { rgb: 'FFFFFF' } }, fill: { fgColor: { rgb: '222B35' } } } : { fill: Y });
+          for (var c2 = 0; c2 < 16; c2++) put(r, c2, c2 === 1 ? m.slice(5) + '/' + m.slice(0, 4) : '', c2 === 1 ? { font: { name: F, sz: 12, bold: true, color: { rgb: 'FFFFFF' } }, fill: { fgColor: { rgb: '222B35' } } } : { fill: Y });
           r++;
         }
         var etd = pd(x.etd), red = x.pol !== 'Cát Lái';
-        var v = ['Ho Chi Minh', pd(x.cutoffISO), pd(x.siCutoffISO), x.pol, etd, THU[etd.getDay()], podCode(pod), '', x.transit == null ? '' : x.transit, x.eta ? pd(x.eta) : '', x.carrier, x.service, x.routing, 'CL', x.vessel];
+        var v = ['Ho Chi Minh', x.icdISO ? pd(x.icdISO) : '-', pd(x.cutoffISO), pd(x.siCutoffISO), x.pol, etd, THU[etd.getDay()], podCode(pod), x.ter, x.transit == null ? '' : x.transit, x.eta ? pd(x.eta) : '', x.carrier, x.service, x.routing, 'CL', x.vessel];
         v.forEach(function (val, ci) {
           var s = { font: base.font, border: BD };
-          if (ci === 3 && red) s.font = { name: F, sz: 12, bold: true, color: { rgb: 'FF0000' } };
-          if (ci === 7) s.fill = Y;
-          if (ci === 8) s.alignment = { horizontal: 'right' };
-          if (ci === 1 || ci === 2) s.alignment = { horizontal: 'left' };
-          put(r, ci, val, s, ci <= 2 ? 'dd/mm h:mm' : ci === 4 ? 'dd/mm' : 'd/m');
+          if (ci === 4 && red) s.font = { name: F, sz: 12, bold: true, color: { rgb: 'FF0000' } };
+          if (ci === 8) s.fill = Y;
+          if (ci === 9) s.alignment = { horizontal: 'right' };
+          if (ci >= 1 && ci <= 3) s.alignment = { horizontal: 'left' };
+          put(r, ci, val, s, ci <= 3 ? 'dd/mm h:mm' : ci === 5 ? 'dd/mm' : 'd/m');
         });
         r++;
       });
-      ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 1, c: 4 } }];
-      ws['!ref'] = X.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: r - 1, c: 14 } });
-      ws['!cols'] = [18, 15, 15, 15, 8, 11, 7, 6, 7, 8, 11, 10, 10, 7, 30].map(function (w) { return { wch: w }; });
+      ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 1, c: 5 } }];
+      ws['!ref'] = X.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: r - 1, c: 15 } });
+      ws['!cols'] = [18, 13, 15, 15, 15, 8, 11, 7, 19, 7, 8, 11, 10, 10, 7, 30].map(function (w) { return { wch: w }; });
       ws['!rows'] = [{ hpt: 22 }, { hpt: 18 }, { hpt: 32 }];
       ws['!views'] = [{ state: 'frozen', ySplit: 3 }];
       return ws;
@@ -1658,7 +1662,7 @@
       sheets = sheets || [{ pod: state.pod, rows: LIST }];
       var cnt = 0, tsv = sheets.map(function (sh) { cnt += sh.rows.length; return [HEAD].concat(sh.rows.slice().sort(function (a, b) { return a.etd.localeCompare(b.etd); }).map(function (x) {
         var e = pd(x.etd);
-        return ['Ho Chi Minh', dm(x.cutoffISO) + ' 0:00', dm(x.siCutoffISO) + ' 0:00', x.pol, dm(x.etd), THU[e.getDay()], podCode(sh.pod), '', x.transit == null ? '' : x.transit, x.eta ? dm(x.eta) : '', x.carrier, x.service, x.routing, 'CL', x.vessel];
+        return ['Ho Chi Minh', x.icdISO ? dm(x.icdISO) + ' 0:00' : '-', dm(x.cutoffISO) + ' 0:00', dm(x.siCutoffISO) + ' 0:00', x.pol, dm(x.etd), THU[e.getDay()], podCode(sh.pod), x.ter, x.transit == null ? '' : x.transit, x.eta ? dm(x.eta) : '', x.carrier, x.service, x.routing, 'CL', x.vessel];
       })).map(function (a) { return a.join('\t'); }).join('\n'); }).join('\n\n');
       copyText(tsv, 'Đã sao chép ' + cnt + ' chuyến — mở Excel và dán (Ctrl+V).');
     }
