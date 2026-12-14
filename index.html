@@ -1719,9 +1719,9 @@
       var u = new Date(D.updated);
       $('#upd').textContent = p2(u.getDate()) + '/' + p2(u.getMonth() + 1) + '/' + u.getFullYear() + ' ' + p2(u.getHours()) + ':' + p2(u.getMinutes());
       var ym = D.month.split('-'); $('#mon').textContent = ym[1] + '/' + ym[0];
-      var REGION = window.REGION = [['Trung Quốc (China)', 'SHEKOU XIAMEN HUANGPU ZHAOQING NANSHA ZHANJIANG QINZHOU BEICUN WUHAN WUHU CHONGQING SHANGHAI XINGANG DALIAN YANGPU'],
+      var REGION = window.REGION = [['China', 'SHEKOU XIAMEN HUANGPU ZHAOQING NANSHA ZHANJIANG QINZHOU BEICUN WUHAN WUHU CHONGQING SHANGHAI XINGANG DALIAN YANGPU'],
         ['Philippines', 'MANILA CAGAYAN CEBU DAVAO SUBIC BATANGAS ILOILO ZAMBOANGA GENERAL_SANTOS'],
-        ['Hàn Quốc (Korea)', 'POHANG']];
+        ['Korea', 'POHANG']];
       var regOf = window.regOf = function (name) { var k = name.replace(/ /g, '_'); for (var i = 0; i < REGION.length; i++) if ((' ' + REGION[i][1] + ' ').indexOf(' ' + k + ' ') >= 0) return i; return REGION.length; };
       var opt = function (p) {
         var n = D.rows.filter(function (r) { return (r.dest || 'SHEKOU') === p.name && r.etd >= TODAY; }).length;
