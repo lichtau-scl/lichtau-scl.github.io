@@ -1561,7 +1561,7 @@
     var HEAD = ['Origin', 'Cut-off ICD', 'Cut-off CY', 'SI cut off', 'Port of Load (POL)', 'ETD', 'THU', 'POD', 'TER', 'T.s Time', 'ETA', 'Carrier', 'Service', 'T/s or Direct', 'Depot', 'VESSEL'];
     function buildXlsx(sheets) {
       var X = XLSX, wb = X.utils.book_new();
-      sheets.forEach(function (sh) { X.utils.book_append_sheet(wb, buildSheet(sh.pod, sh.rows), ('HCM-' + sh.pod).slice(0, 31)); });
+      sheets.forEach(function (sh) { X.utils.book_append_sheet(wb, buildSheet(sh.pod, sh.rows), sh.pod.slice(0, 31)); });
       return X.write(wb, { bookType: 'xlsx', type: 'array' });
     }
     function buildSheet(pod, rows) {
