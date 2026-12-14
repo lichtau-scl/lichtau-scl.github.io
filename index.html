@@ -1390,7 +1390,7 @@
         etd: r.etd, pod: r.dest || state.pod, eta: r.eta || '', transit: transit,
         routing: routing(r), isDirect: isDirect(r),
         cutoffISO: addD(r.etd, -1), siCutoffISO: addD(r.etd, -2), note: r.note || '',
-        icdISO: (r.pol && r.pol !== 'Cát Lái') ? addD(r.etd, -2) : '', ter: terOf(r.dest || state.pod, carrier)
+        icdISO: ((r.dest || state.pod) === 'MANILA' && r.pol && r.pol !== 'Cát Lái') ? addD(r.etd, -2) : '', ter: terOf(r.dest || state.pod, carrier)
       };
     }
     function podLabel(name) { var p = (D.pods || []).find(function (x) { return x.name === name; }); return name + (p && p.code ? ' (' + p.code + ')' : ''); }
@@ -1574,6 +1574,10 @@
         else cell = { v: v == null ? '' : v, t: 's' };
         cell.s = s; ws[a] = cell;
       };
+      // Cột Cut-off ICD (cột logic 1) chỉ có ở sheet MANILA; POD khác bỏ cột này, các cột sau dồn lên
+      var icd = pod === 'MANILA', NC = icd ? 16 : 15, put0 = put;
+      put = function (r, c, v, s, z) { if (!icd && c === 1) return; put0(r, icd || c < 1 ? c : c - 1, v, s, z); };
+      var mCol = icd ? 1 : 2;
       var base = { font: { name: F, sz: 12 }, border: BD };
       for (var c = 0; c < 16; c++) {
         put(0, c, c === 0 ? 'Ho Chi Minh, Vietnam to ' + pod : '', { font: { name: F, sz: 14, bold: true }, fill: c < 6 ? undefined : Y, alignment: { horizontal: 'center', vertical: 'center' } });
@@ -1585,7 +1589,7 @@
         var m = x.etd.slice(0, 7);
         if (m !== lastM) {
           lastM = m;
-          for (var c2 = 0; c2 < 16; c2++) put(r, c2, c2 === 1 ? m.slice(5) + '/' + m.slice(0, 4) : '', c2 === 1 ? { font: { name: F, sz: 12, bold: true, color: { rgb: 'FFFFFF' } }, fill: { fgColor: { rgb: '222B35' } } } : { fill: Y });
+          for (var c2 = 0; c2 < 16; c2++) put(r, c2, c2 === mCol ? m.slice(5) + '/' + m.slice(0, 4) : '', c2 === mCol ? { font: { name: F, sz: 12, bold: true, color: { rgb: 'FFFFFF' } }, fill: { fgColor: { rgb: '222B35' } } } : { fill: Y });
           r++;
         }
         var etd = pd(x.etd), red = x.pol !== 'Cát Lái';
@@ -1599,9 +1603,9 @@
         });
         r++;
       });
-      ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 1, c: 5 } }];
-      ws['!ref'] = X.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: r - 1, c: 15 } });
-      ws['!cols'] = [18, 13, 15, 15, 15, 8, 11, 7, 19, 7, 8, 11, 10, 10, 7, 30].map(function (w) { return { wch: w }; });
+      ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 1, c: icd ? 5 : 4 } }];
+      ws['!ref'] = X.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: r - 1, c: NC - 1 } });
+      ws['!cols'] = [18, 13, 15, 15, 15, 8, 11, 7, 19, 7, 8, 11, 10, 10, 7, 30].filter(function (w, i) { return icd || i !== 1; }).map(function (w) { return { wch: w }; });
       ws['!rows'] = [{ hpt: 22 }, { hpt: 18 }, { hpt: 32 }];
       ws['!views'] = [{ state: 'frozen', ySplit: 3 }];
       return ws;
@@ -1659,10 +1663,11 @@
     }
     function copyTable(sheets) {
       sheets = sheets || [{ pod: state.pod, rows: LIST }];
-      var cnt = 0, tsv = sheets.map(function (sh) { cnt += sh.rows.length; return [HEAD].concat(sh.rows.slice().sort(function (a, b) { return a.etd.localeCompare(b.etd); }).map(function (x) {
+      var cnt = 0, tsv = sheets.map(function (sh) { cnt += sh.rows.length; var dropI = function (a) { return sh.pod === 'MANILA' ? a : a.filter(function (v, k) { return k !== 1; }); };
+        return [HEAD].concat(sh.rows.slice().sort(function (a, b) { return a.etd.localeCompare(b.etd); }).map(function (x) {
         var e = pd(x.etd);
         return ['Ho Chi Minh', x.icdISO ? dm(x.icdISO) + ' 0:00' : '-', dm(x.cutoffISO) + ' 0:00', dm(x.siCutoffISO) + ' 0:00', x.pol, dm(x.etd), THU[e.getDay()], podCode(sh.pod), x.ter, x.transit == null ? '' : x.transit, x.eta ? dm(x.eta) : '', x.carrier, x.service, x.routing, 'CL', x.vessel];
-      })).map(function (a) { return a.join('\t'); }).join('\n'); }).join('\n\n');
+      })).map(function (a) { return dropI(a).join('\t'); }).join('\n'); }).join('\n\n');
       copyText(tsv, 'Đã sao chép ' + cnt + ' chuyến — mở Excel và dán (Ctrl+V).');
     }
 
