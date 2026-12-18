@@ -1347,6 +1347,7 @@
   </div>
 
     <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <script>
   (function () {
     var $ = function (s) { return document.querySelector(s); };
@@ -1564,6 +1565,34 @@
       sheets.forEach(function (sh) { X.utils.book_append_sheet(wb, buildSheet(sh.pod, sh.rows), sh.pod.slice(0, 31)); });
       return X.write(wb, { bookType: 'xlsx', type: 'array' });
     }
+    // Chèn logo SCL (logo.png) vào góc trái mỗi sheet bằng cách thêm drawing vào file xlsx
+    function addLogo(buf, n) {
+      if (!window.JSZip) return Promise.resolve(buf);
+      return Promise.all([JSZip.loadAsync(buf), fetch('logo.png').then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); })]).then(function (a) {
+        var z = a[0], img = a[1];
+        z.file('xl/media/scl_logo.png', img);
+        var ps = [];
+        for (var i = 1; i <= n; i++) (function (i) {
+          var sp = 'xl/worksheets/sheet' + i + '.xml', rp = 'xl/worksheets/_rels/sheet' + i + '.xml.rels';
+          z.file('xl/drawings/drawing' + i + '.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><xdr:oneCellAnchor><xdr:from><xdr:col>0</xdr:col><xdr:colOff>700000</xdr:colOff><xdr:row>0</xdr:row><xdr:rowOff>150000</xdr:rowOff></xdr:from><xdr:ext cx="2023534" cy="999066"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="2" name="SCL Logo"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:embed="rId1"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor></xdr:wsDr>');
+          z.file('xl/drawings/_rels/drawing' + i + '.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/scl_logo.png"/></Relationships>');
+          var relF = z.file(rp);
+          ps.push(Promise.all([z.file(sp).async('string'), relF ? relF.async('string') : Promise.resolve('')]).then(function (t) {
+            var x = t[0], rel = t[1] || '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"></Relationships>';
+            rel = rel.replace('</Relationships>', '<Relationship Id="rIdLogo" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing' + i + '.xml"/></Relationships>');
+            if (x.indexOf('xmlns:r=') < 0) x = x.replace('<worksheet ', '<worksheet xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" ');
+            x = x.replace('</worksheet>', '<drawing r:id="rIdLogo"/></worksheet>');
+            z.file(sp, x); z.file(rp, rel);
+          }));
+        })(i);
+        ps.push(z.file('[Content_Types].xml').async('string').then(function (ct) {
+          if (ct.indexOf('Extension="png"') < 0) ct = ct.replace('<Default ', '<Default Extension="png" ContentType="image/png"/><Default ');
+          var ov = ''; for (var i = 1; i <= n; i++) ov += '<Override PartName="/xl/drawings/drawing' + i + '.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>';
+          z.file('[Content_Types].xml', ct.replace('</Types>', ov + '</Types>'));
+        }));
+        return Promise.all(ps).then(function () { return z.generateAsync({ type: 'uint8array' }); });
+      }).catch(function () { return buf; });
+    }
     function buildSheet(pod, rows) {
       var X = XLSX, ws = {}, B = { style: 'thin', color: { rgb: 'BFBFBF' } }, BD = { top: B, bottom: B, left: B, right: B };
       var F = 'Cambria', Y = { fgColor: { rgb: 'FFE699' } }, BL = { fgColor: { rgb: '9DC3E6' } };
@@ -1578,13 +1607,21 @@
       var icd = pod === 'MANILA', NC = icd ? 16 : 15, put0 = put;
       put = function (r, c, v, s, z) { if (!icd && c === 1) return; put0(r, icd || c < 1 ? c : c - 1, v, s, z); };
       var mCol = icd ? 1 : 2;
-      var base = { font: { name: F, sz: 12 }, border: BD };
+      var base = { font: { name: F, sz: 12 }, border: BD }, R0 = 9, PF = 'Palatino Linotype';
+      // Đầu trang công ty (mẫu SCL): logo chèn sau khi ghi file (addLogo); chữ từ cột G
+      var CO = [['SCL WORLDWIDE CO.,LTD', 20, true], ['Lầu 5, 37 Ký Con, P.Nguyễn Thái Bình,  Quận 1, Tp.Hồ Chí Minh, Việt Nam', 14], ['Tel:  +84- 976853368', 14],
+        ['Email: sgn-export@sclwworldwide.com , hoa@sclworldwide.com', 14], ['Websites: www.sclworldwide.com', 14]];
+      CO.forEach(function (x, i) { put0(i, 6, x[0], { font: { name: PF, sz: x[1], bold: !!x[2] } }); });
+      var BOT = { bottom: { style: 'medium', color: { rgb: '000000' } } };
+      for (var cb = 0; cb < NC; cb++) { var a4 = X.utils.encode_cell({ r: 4, c: cb }); if (!ws[a4]) put0(4, cb, '', {}); ws[a4].s = Object.assign({}, ws[a4].s, { border: BOT }); }
+      var ms = rows.map(function (x) { return x.etd.slice(0, 7); }).sort(), MN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      var fm = function (m) { return MN[+m.slice(5) - 1] + '/' + m.slice(0, 4); };
+      var rng = ms.length ? (ms[0] === ms[ms.length - 1] ? fm(ms[0]) : fm(ms[0]) + ' - ' + fm(ms[ms.length - 1])) : '';
+      put0(5, 0, 'HCM - ' + pod + '\nUpdate Schedule ' + rng, { font: { name: PF, sz: 18, bold: true, underline: true, color: { rgb: '0563C1' } }, alignment: { horizontal: 'center', vertical: 'center', wrapText: true } });
       for (var c = 0; c < 16; c++) {
-        put(0, c, c === 0 ? 'Ho Chi Minh, Vietnam to ' + pod : '', { font: { name: F, sz: 14, bold: true }, fill: c < 6 ? undefined : Y, alignment: { horizontal: 'center', vertical: 'center' } });
-        put(1, c, '', { fill: c < 6 ? undefined : Y });
-        put(2, c, HEAD[c], { font: { name: F, sz: 12 }, fill: BL, border: BD, alignment: { horizontal: 'center', vertical: 'center', wrapText: true } });
+        put(R0, c, HEAD[c], { font: { name: F, sz: 12 }, fill: BL, border: BD, alignment: { horizontal: 'center', vertical: 'center', wrapText: true } });
       }
-      var r = 3, lastM = '';
+      var r = R0 + 1, lastM = '';
       rows.slice().sort(function (a, b) { return a.etd.localeCompare(b.etd); }).forEach(function (x) {
         var m = x.etd.slice(0, 7);
         if (m !== lastM) {
@@ -1604,11 +1641,11 @@
         });
         r++;
       });
-      ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 1, c: icd ? 5 : 4 } }];
+      ws['!merges'] = [{ s: { r: 5, c: 0 }, e: { r: 8, c: NC - 1 } }];
       ws['!ref'] = X.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: r - 1, c: NC - 1 } });
       ws['!cols'] = [13, 11, 11.5, 11.5, 11, 7, 10, 6, icd ? 17 : 5, 7, 7, 8, 8, 9, 6, 27].filter(function (w, i) { return icd || i !== 1; }).map(function (w) { return { wch: w }; });
-      ws['!rows'] = [{ hpt: 22 }, { hpt: 18 }, { hpt: 32 }];
-      ws['!views'] = [{ state: 'frozen', ySplit: 3 }];
+      ws['!rows'] = [{ hpt: 29 }, { hpt: 18 }, { hpt: 18 }, { hpt: 18 }, { hpt: 18 }, { hpt: 15 }, { hpt: 15 }, { hpt: 15 }, { hpt: 13 }, { hpt: 32 }];
+      ws['!views'] = [{ state: 'frozen', ySplit: R0 + 1 }];
       return ws;
     }
     var dl = null;
@@ -1644,17 +1681,20 @@
       var n = sheets.reduce(function (a, sh) { return a + sh.rows.length; }, 0);
       var t = new Date(), name = 'Lich-tau-HCM-' + sheets.map(function (sh) { return sh.pod.replace(/ /g, '-'); }).join('-').slice(0, 120) + '-' + t.getFullYear() + p2(t.getMonth() + 1) + p2(t.getDate()) + '.xlsx';
       var XT = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
-      if (window.XLSX && dl) {
-        var blob;
-        try { blob = new Blob([buildXlsx(sheets)], { type: XT }); } catch (e) { blob = null; }
-        if (blob) {
-          dl.save({ filename: name, data: blob }).then(function () { toast('Đã tạo file Excel (' + n + ' chuyến)!'); }, function (e) { if (e && e.code === 'declined') toast('Đã huỷ tải file.'); else copyTable(sheets); });
-          return;
-        }
+      var raw = null;
+      try { if (window.XLSX) raw = buildXlsx(sheets); } catch (e) { raw = null; }
+      if (!raw) { copyTable(sheets); return; }
+      addLogo(raw, sheets.length).then(function (bytes) { saveXlsx(bytes, sheets, name, n, XT); });
+    }
+    function saveXlsx(bytes, sheets, name, n, XT) {
+      if (dl) {
+        var blob = new Blob([bytes], { type: XT });
+        dl.save({ filename: name, data: blob }).then(function () { toast('Đã tạo file Excel (' + n + ' chuyến)!'); }, function (e) { if (e && e.code === 'declined') toast('Đã huỷ tải file.'); else copyTable(sheets); });
+        return;
       }
-      if (window.XLSX && !window.claude) {
+      if (!window.claude) {
         try {
-          var url = URL.createObjectURL(new Blob([buildXlsx(sheets)], { type: XT }));
+          var url = URL.createObjectURL(new Blob([bytes], { type: XT }));
           var a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
           setTimeout(function () { URL.revokeObjectURL(url); }, 3000);
           toast('Đã tải file Excel: ' + sheets.length + ' sheet, ' + n + ' chuyến!'); return;
