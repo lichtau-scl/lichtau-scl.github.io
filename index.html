@@ -1613,7 +1613,11 @@
         ['Email: sgn-export@sclwworldwide.com , hoa@sclworldwide.com', 14], ['Websites: www.sclworldwide.com', 14]];
       CO.forEach(function (x, i) { put0(i, 6, x[0], { font: { name: PF, sz: x[1], bold: !!x[2] } }); });
       var BOT = { bottom: { style: 'medium', color: { rgb: '000000' } } };
-      for (var cb = 0; cb < NC; cb++) { var a4 = X.utils.encode_cell({ r: 4, c: cb }); if (!ws[a4]) put0(4, cb, '', {}); ws[a4].s = Object.assign({}, ws[a4].s, { border: BOT }); }
+      var WH = { fgColor: { rgb: 'FFFFFF' } };  // nền trắng, che đường lưới ở phần đầu trang (giống mẫu)
+      for (var hr = 0; hr < 9; hr++) for (var cb = 0; cb < NC; cb++) {
+        var a4 = X.utils.encode_cell({ r: hr, c: cb }); if (!ws[a4]) put0(hr, cb, '', {});
+        ws[a4].s = Object.assign({}, ws[a4].s, { fill: WH }, hr === 4 ? { border: BOT } : {});
+      }
       var ms = rows.map(function (x) { return x.etd.slice(0, 7); }).sort(), MN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
       var fm = function (m) { return MN[+m.slice(5) - 1] + '/' + m.slice(0, 4); };
       var rng = ms.length ? (ms[0] === ms[ms.length - 1] ? fm(ms[0]) : fm(ms[0]) + ' - ' + fm(ms[ms.length - 1])) : '';
@@ -1641,7 +1645,8 @@
         });
         r++;
       });
-      ws['!merges'] = [{ s: { r: 5, c: 0 }, e: { r: 8, c: NC - 1 } }];
+      ws['!merges'] = [{ s: { r: 5, c: 0 }, e: { r: 8, c: NC - 1 } }, { s: { r: 0, c: 0 }, e: { r: 4, c: 5 } }];
+      for (var mr = 0; mr < 5; mr++) ws['!merges'].push({ s: { r: mr, c: 6 }, e: { r: mr, c: NC - 1 } });  // chữ công ty không bị cắt
       ws['!ref'] = X.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: r - 1, c: NC - 1 } });
       ws['!cols'] = [13, 11, 11.5, 11.5, 11, 7, 10, 6, icd ? 17 : 5, 7, 7, 8, 8, 9, 6, 27].filter(function (w, i) { return icd || i !== 1; }).map(function (w) { return { wch: w }; });
       ws['!rows'] = [{ hpt: 29 }, { hpt: 18 }, { hpt: 18 }, { hpt: 18 }, { hpt: 18 }, { hpt: 15 }, { hpt: 15 }, { hpt: 15 }, { hpt: 13 }, { hpt: 32 }];
