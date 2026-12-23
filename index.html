@@ -1774,6 +1774,7 @@
     // ---------- tải dữ liệu ----------
     fetch('data.json', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (data) {
       D = data; D.pods = D.pods || [{ name: 'SHEKOU', code: 'SKU', done: true }];
+      D.rows = (D.rows || []).filter(function (r) { return r.etd && addD(r.etd, -1) > TODAY; });
       var u = new Date(D.updated);
       $('#upd').textContent = p2(u.getDate()) + '/' + p2(u.getMonth() + 1) + '/' + u.getFullYear() + ' ' + p2(u.getHours()) + ':' + p2(u.getMinutes());
       var ym = D.month.split('-'); $('#mon').textContent = ym[1] + '/' + ym[0];
