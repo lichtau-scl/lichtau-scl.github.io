@@ -1117,6 +1117,12 @@
     .schedule-table thead th:last-child{border-top-right-radius:10px}
     @media (max-width:900px){.table-wrapper{overflow-x:auto}.schedule-table thead th{position:static}}
     .btn-pill .n{opacity:.7;font-weight:500;margin-left:3px}
+    .pp-h{margin:16px 0 6px;font-weight:700;display:flex;align-items:center;gap:12px}
+    .pp-h:first-child{margin-top:0}
+    .pp-alltog{font-weight:500;font-size:13px;display:flex;gap:6px;align-items:center;cursor:pointer}
+    .pp-chips{display:flex;flex-wrap:wrap;gap:8px}
+    .pp-chip{display:inline-flex;gap:6px;align-items:center;padding:5px 12px;border:1px solid var(--border-color,rgba(127,127,127,.35));border-radius:999px;cursor:pointer;font-size:13px}
+    .pp-chip.off{opacity:.4}
     .past-toggle.on{border-color:var(--accent-blue);color:var(--accent-blue)}
   </style>
   <script>
@@ -1271,11 +1277,23 @@
   <div id="podPickModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Chọn POD xuất Excel">
     <div class="modal-card">
       <div class="modal-header">
-        <div><div class="modal-vessel-name">Tải Excel nhiều POD</div></div>
+        <div><div class="modal-vessel-name">Tải Excel tuỳ chọn</div></div>
         <button type="button" id="podPickClose" class="modal-close-x" aria-label="Đóng">✕</button>
       </div>
-      <div id="podPickList" class="modal-body" style="max-height:55vh;overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:0 12px"></div>
-      <div class="modal-footer"><button type="button" id="podPickGo" class="btn-copy">Tải Excel</button></div>
+      <div class="modal-body" style="max-height:62vh;overflow:auto">
+        <div class="pp-h">① Chọn POD</div>
+        <div id="podPickList" style="display:grid;grid-template-columns:1fr 1fr;gap:0 12px"></div>
+        <div class="pp-h">② Chọn tháng <label class="pp-alltog"><input type="checkbox" id="ppMonAll" checked> Tất cả</label></div>
+        <div id="ppMonths" class="pp-chips"></div>
+        <div class="pp-h">③ Chọn hãng tàu <label class="pp-alltog"><input type="checkbox" id="ppCarAll" checked> Tất cả</label></div>
+        <div id="ppCarriers" class="pp-chips"></div>
+        <div class="pp-h">④ Cách xuất file</div>
+        <div class="pp-chips">
+          <label class="pp-chip"><input type="radio" name="ppMode" value="split" checked> Mỗi POD 1 sheet</label>
+          <label class="pp-chip"><input type="radio" name="ppMode" value="merge"> Gộp chung 1 sheet</label>
+        </div>
+      </div>
+      <div class="modal-footer" style="display:flex;align-items:center;justify-content:space-between;gap:12px"><span id="ppPreview" style="font-size:13px;opacity:.85"></span><button type="button" id="podPickGo" class="btn-copy">Tải Excel</button></div>
     </div>
   </div>
   <div id="detailModal" class="modal-backdrop" role="dialog" aria-modal="true">
@@ -1566,7 +1584,7 @@
     var HEAD = ['Origin', 'Cut-off ICD', 'Cut-off CY', 'SI cut off', 'Port of Load (POL)', 'ETD', 'THU', 'POD', 'TER', 'T.s Time', 'ETA', 'Carrier', 'Service', 'T/s or Direct', 'Depot', 'VESSEL'];
     function buildXlsx(sheets) {
       var X = XLSX, wb = X.utils.book_new();
-      sheets.forEach(function (sh) { X.utils.book_append_sheet(wb, buildSheet(sh.pod, sh.rows), sh.pod.slice(0, 31)); });
+      sheets.forEach(function (sh) { X.utils.book_append_sheet(wb, buildSheet(sh.pod, sh.rows, sh.icd), (sh.sheet || sh.pod).replace(/[\\\/?*\[\]:]/g, '-').slice(0, 31)); });
       return X.write(wb, { bookType: 'xlsx', type: 'array' });
     }
     // Chèn logo SCL (logo.png) vào góc trái mỗi sheet bằng cách thêm drawing vào file xlsx
@@ -1597,7 +1615,7 @@
         return Promise.all(ps).then(function () { return z.generateAsync({ type: 'uint8array' }); });
       }).catch(function () { return buf; });
     }
-    function buildSheet(pod, rows) {
+    function buildSheet(pod, rows, icdOpt) {
       var X = XLSX, ws = {}, B = { style: 'thin', color: { rgb: 'BFBFBF' } }, BD = { top: B, bottom: B, left: B, right: B };
       var F = 'Cambria', Y = { fgColor: { rgb: 'FFE699' } }, BL = { fgColor: { rgb: '9DC3E6' } };
       var put = function (r, c, v, s, z) {
@@ -1608,7 +1626,7 @@
         cell.s = s; ws[a] = cell;
       };
       // Cột Cut-off ICD (cột logic 1) chỉ có ở sheet MANILA; POD khác bỏ cột này, các cột sau dồn lên
-      var icd = pod === 'MANILA', NC = icd ? 16 : 15, put0 = put;
+      var icd = icdOpt != null ? icdOpt : pod === 'MANILA', NC = icd ? 16 : 15, put0 = put;
       put = function (r, c, v, s, z) { if (!icd && c === 1) return; put0(r, icd || c < 1 ? c : c - 1, v, s, z); };
       var mCol = icd ? 1 : 2;
       var base = { font: { name: F, sz: 12 }, border: BD }, R0 = 9, PF = 'Palatino Linotype';
@@ -1638,7 +1656,7 @@
           r++;
         }
         var etd = pd(x.etd), red = x.pol !== 'Cát Lái';
-        var v = ['Ho Chi Minh', x.icdISO ? pd(x.icdISO) : '-', pd(x.cutoffISO), pd(x.siCutoffISO), x.pol, etd, THU[etd.getDay()], podCode(pod), x.ter, x.transit == null ? '' : x.transit, x.eta ? pd(x.eta) : '', x.carrier, x.service, x.routing, 'CL', x.vessel];
+        var v = ['Ho Chi Minh', x.icdISO ? pd(x.icdISO) : '-', pd(x.cutoffISO), pd(x.siCutoffISO), x.pol, etd, THU[etd.getDay()], podCode(x.pod || pod), x.ter, x.transit == null ? '' : x.transit, x.eta ? pd(x.eta) : '', x.carrier, x.service, x.routing, 'CL', x.vessel];
         v.forEach(function (val, ci) {
           var s = { font: base.font, border: BD };
           if (ci === 4 && red) s.font = { name: F, sz: 12, bold: true, color: { rgb: 'FF0000' } };
@@ -1681,14 +1699,63 @@
           [].forEach.call(box.querySelectorAll('.pp-pod[data-g="' + g + '"]:not(:disabled)'), function (c) { c.checked = a.checked; });
         });
       });
+      [].forEach.call(box.querySelectorAll('.pp-pod,.pp-all'), function (c) { c.addEventListener('change', ppRefresh); });
+      ppRefresh(true);
       $('#podPickModal').classList.add('open');
+    }
+    // ---- Tải tuỳ chọn: POD × tháng × hãng, xuất tách sheet hoặc gộp 1 sheet ----
+    var PP = { months: null, carriers: null };
+    var MNV = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'];
+    function ppPods() { return [].map.call(document.querySelectorAll('#podPickList input.pp-pod:checked'), function (i) { return i.value; }); }
+    function ppChecked(id) { return [].map.call(document.querySelectorAll('#' + id + ' input:checked'), function (i) { return i.value; }); }
+    function ppBase(pods) { return D.rows.filter(function (r) { return pods.indexOf(r.dest || 'SHEKOU') >= 0; }); }
+    function ppChip(v, label, on, cnt) { return '<label class="pp-chip' + (on ? '' : ' off') + '"><input type="checkbox" value="' + esc(v) + '"' + (on ? ' checked' : '') + '> ' + esc(label) + (cnt != null ? ' <span style="opacity:.6">(' + cnt + ')</span>' : '') + '</label>'; }
+    function ppRefresh(reset) {
+      var pods = ppPods(), base = ppBase(pods);
+      var keepM = reset ? null : ppChecked('ppMonths'), keepC = reset ? null : ppChecked('ppCarriers');
+      var prevM = reset ? [] : [].map.call(document.querySelectorAll('#ppMonths input'), function (i) { return i.value; });
+      var prevC = reset ? [] : [].map.call(document.querySelectorAll('#ppCarriers input'), function (i) { return i.value; });
+      var ms = []; base.forEach(function (r) { var m = r.etd.slice(0, 7); if (ms.indexOf(m) < 0) ms.push(m); }); ms.sort();
+      $('#ppMonths').innerHTML = ms.length ? ms.map(function (m) { var on = !keepM || keepM.indexOf(m) >= 0 || prevM.indexOf(m) < 0; return ppChip(m, m.slice(5) + '/' + m.slice(0, 4), on); }).join('') : '<span style="opacity:.6;font-size:13px">Chọn POD trước</span>';
+      var selM = ppChecked('ppMonths'), inM = base.filter(function (r) { return selM.indexOf(r.etd.slice(0, 7)) >= 0; });
+      var cs = {}; inM.forEach(function (r) { var c = r.c || r.h; cs[c] = (cs[c] || 0) + 1; });
+      var cl = Object.keys(cs).sort();
+      $('#ppCarriers').innerHTML = cl.length ? cl.map(function (c) { var on = !keepC || keepC.indexOf(c) >= 0 || prevC.indexOf(c) < 0; return ppChip(c, c, on); }).join('') : '<span style="opacity:.6;font-size:13px">Không có hãng nào</span>';
+      [].forEach.call(document.querySelectorAll('#ppMonths input,#ppCarriers input'), function (i) {
+        i.addEventListener('change', function () { i.parentNode.classList.toggle('off', !i.checked); ppRefresh(); });
+      });
+      $('#ppMonAll').checked = !document.querySelector('#ppMonths input:not(:checked)');
+      $('#ppCarAll').checked = !document.querySelector('#ppCarriers input:not(:checked)');
+      var sel = ppSelected();
+      $('#ppPreview').textContent = pods.length ? 'Sẽ xuất ' + pods.length + ' POD · ' + ppChecked('ppCarriers').length + ' hãng · ' + ppChecked('ppMonths').length + ' tháng = ' + sel.length + ' chuyến' : 'Chưa chọn POD';
+    }
+    function ppSelected() {
+      var pods = ppPods(), ms = ppChecked('ppMonths'), cs = ppChecked('ppCarriers');
+      return ppBase(pods).filter(function (r) { return ms.indexOf(r.etd.slice(0, 7)) >= 0 && cs.indexOf(r.c || r.h) >= 0; });
+    }
+    function ppExport() {
+      var pods = ppPods();
+      if (!pods.length) { toast('Hãy chọn ít nhất 1 POD.'); return; }
+      var rows = ppSelected(); if (!rows.length) { toast('Không có chuyến nào khớp lựa chọn.'); return; }
+      var all = rows.map(norm), mode = (document.querySelector('input[name=ppMode]:checked') || {}).value;
+      var sheets;
+      if (mode === 'merge') {
+        var used = pods.filter(function (p) { return all.some(function (x) { return x.pod === p; }); });
+        sheets = [{ pod: used.join(' / '), sheet: used.length > 1 ? 'Gop ' + used.length + ' POD' : used[0], rows: all, icd: used.indexOf('MANILA') >= 0 }];
+      } else {
+        sheets = pods.map(function (p) { return { pod: p, rows: all.filter(function (x) { return x.pod === p; }) }; }).filter(function (sh) { return sh.rows.length; });
+      }
+      $('#podPickModal').classList.remove('open');
+      exportSheets(sheets);
     }
     function podRows(pod) { return pod === state.pod ? LIST : D.rows.filter(function (r) { return (r.dest || 'SHEKOU') === pod && r.etd >= TODAY; }).map(norm); }
     function doExport(pods) {
-      var sheets = pods.map(function (p) { return { pod: p, rows: podRows(p) }; }).filter(function (sh) { return sh.rows.length; });
+      exportSheets(pods.map(function (p) { return { pod: p, rows: podRows(p) }; }).filter(function (sh) { return sh.rows.length; }));
+    }
+    function exportSheets(sheets) {
       if (!sheets.length) { toast('Không có dữ liệu để xuất Excel!'); return; }
       var n = sheets.reduce(function (a, sh) { return a + sh.rows.length; }, 0);
-      var t = new Date(), name = 'Lich-tau-HCM-' + sheets.map(function (sh) { return sh.pod.replace(/ /g, '-'); }).join('-').slice(0, 120) + '-' + t.getFullYear() + p2(t.getMonth() + 1) + p2(t.getDate()) + '.xlsx';
+      var t = new Date(), name = 'Lich-tau-HCM-' + sheets.map(function (sh) { return sh.pod.replace(/ \/ /g, '-').replace(/ /g, '-'); }).join('-').slice(0, 120) + '-' + t.getFullYear() + p2(t.getMonth() + 1) + p2(t.getDate()) + '.xlsx';
       var XT = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
       var raw = null;
       try { if (window.XLSX) raw = buildXlsx(sheets); } catch (e) { raw = null; }
@@ -1713,10 +1780,10 @@
     }
     function copyTable(sheets) {
       sheets = sheets || [{ pod: state.pod, rows: LIST }];
-      var cnt = 0, tsv = sheets.map(function (sh) { cnt += sh.rows.length; var dropI = function (a) { return sh.pod === 'MANILA' ? a : a.filter(function (v, k) { return k !== 1; }); };
+      var cnt = 0, tsv = sheets.map(function (sh) { cnt += sh.rows.length; var dropI = function (a) { return (sh.icd != null ? sh.icd : sh.pod === 'MANILA') ? a : a.filter(function (v, k) { return k !== 1; }); };
         return [HEAD].concat(sh.rows.slice().sort(function (a, b) { return a.etd.localeCompare(b.etd); }).map(function (x) {
         var e = pd(x.etd);
-        return ['Ho Chi Minh', x.icdISO ? dm(x.icdISO) + ' 0:00' : '-', dm(x.cutoffISO) + ' 0:00', dm(x.siCutoffISO) + ' 0:00', x.pol, dm(x.etd), THU[e.getDay()], podCode(sh.pod), x.ter, x.transit == null ? '' : x.transit, x.eta ? dm(x.eta) : '', x.carrier, x.service, x.routing, 'CL', x.vessel];
+        return ['Ho Chi Minh', x.icdISO ? dm(x.icdISO) + ' 0:00' : '-', dm(x.cutoffISO) + ' 0:00', dm(x.siCutoffISO) + ' 0:00', x.pol, dm(x.etd), THU[e.getDay()], podCode(x.pod || sh.pod), x.ter, x.transit == null ? '' : x.transit, x.eta ? dm(x.eta) : '', x.carrier, x.service, x.routing, 'CL', x.vessel];
       })).map(function (a) { return dropI(a).join('\t'); }).join('\n'); }).join('\n\n');
       copyText(tsv, 'Đã sao chép ' + cnt + ' chuyến — mở Excel và dán (Ctrl+V).');
     }
@@ -1744,11 +1811,9 @@
     $('#btnExportMulti').addEventListener('click', openPodPicker);
     $('#podPickClose').addEventListener('click', function () { $('#podPickModal').classList.remove('open'); });
     $('#podPickModal').addEventListener('click', function (e) { if (e.target === this) this.classList.remove('open'); });
-    $('#podPickGo').addEventListener('click', function () {
-      var pods = [].map.call(document.querySelectorAll('#podPickList input.pp-pod:checked'), function (i) { return i.value; });
-      if (!pods.length) { toast('Hãy chọn ít nhất 1 POD.'); return; }
-      $('#podPickModal').classList.remove('open'); doExport(pods);
-    });
+    $('#podPickGo').addEventListener('click', ppExport);
+    $('#ppMonAll').addEventListener('change', function () { var v = this.checked; [].forEach.call(document.querySelectorAll('#ppMonths input'), function (i) { i.checked = v; }); ppRefresh(); });
+    $('#ppCarAll').addEventListener('change', function () { var v = this.checked; [].forEach.call(document.querySelectorAll('#ppCarriers input'), function (i) { i.checked = v; }); ppRefresh(); });
     document.querySelectorAll('.schedule-table thead th').forEach(function (th) {
       th.setAttribute('tabindex', '0');
       var go = function () {
