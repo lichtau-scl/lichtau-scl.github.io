@@ -1475,7 +1475,7 @@
       });
     }
     function polClass(p) {
-      return 'pol-badge' + (p === 'Cái Mép' ? ' pol-caimep' : p === 'Phước An' ? ' pol-phuocan' : p === 'SP-ITC' ? ' pol-spitc' : p === 'Hiệp Phước' ? ' pol-hiepphuoc' : '');
+      return 'pol-badge' + (p === 'Cái Mép' || p === 'TCIT' || p === 'Gemalink' || p === 'CMIT' ? ' pol-caimep' : p === 'Phước An' ? ' pol-phuocan' : p === 'SP-ITC' ? ' pol-spitc' : p === 'Hiệp Phước' ? ' pol-hiepphuoc' : '');
     }
     function rowHtml(t) {
       var past = t.etd < TODAY, urgent = t.cutoffISO === TODAY;
@@ -1657,7 +1657,8 @@
           r++;
         }
         var etd = pd(x.etd), red = x.pol !== 'Cát Lái';
-        var v = ['Ho Chi Minh', x.icdISO ? pd(x.icdISO) : '-', pd(x.cutoffISO), pd(x.siCutoffISO), x.pol, etd, THU[etd.getDay()], podCode(x.pod || pod), x.ter, x.transit == null ? '' : x.transit, x.eta ? pd(x.eta) : '', x.carrier, x.service, x.routing, 'CL', x.vessel];
+        var polX = (x.pol === 'TCIT' || x.pol === 'Gemalink') ? 'CMIT' : x.pol;  // file Excel: cảng Cái Mép ghi CMIT
+        var v = ['Ho Chi Minh', x.icdISO ? pd(x.icdISO) : '-', pd(x.cutoffISO), pd(x.siCutoffISO), polX, etd, THU[etd.getDay()], podCode(x.pod || pod), x.ter, x.transit == null ? '' : x.transit, x.eta ? pd(x.eta) : '', x.carrier, x.service, x.routing, 'CL', x.vessel];
         v.forEach(function (val, ci) {
           var s = { font: base.font, border: BD };
           if (ci === 4 && red) s.font = { name: F, sz: 12, bold: true, color: { rgb: 'FF0000' } };
