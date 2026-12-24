@@ -717,6 +717,8 @@
       color: #38bdf8;
     }
 
+    .tmp-tag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:5px;font-size:10.5px;font-weight:700;color:#b45309;background:rgba(245,158,11,.16);border:1px dashed rgba(245,158,11,.6);vertical-align:1px}
+    body:not(.light-mode) .tmp-tag{color:#fbbf24}
     .pol-badge.pol-caimep {
       background-color: rgba(168, 85, 247, 0.15);
       color: #7e22ce;
@@ -1413,7 +1415,7 @@
         id: 't' + i, carrier: carrier, vessel: r.v, service: service, pol: r.pol || 'Cát Lái',
         etd: r.etd, pod: r.dest || state.pod, eta: r.eta || '', transit: transit,
         routing: routing(r), isDirect: isDirect(r),
-        cutoffISO: addD(r.etd, -1), siCutoffISO: addD(r.etd, -2), note: r.note || '',
+        cutoffISO: addD(r.etd, -1), siCutoffISO: addD(r.etd, -2), note: r.note || '', tmp: !!r.tmp,
         icdISO: ((r.dest || state.pod) === 'MANILA' && r.pol && r.pol !== 'Cát Lái') ? addD(r.etd, -2) : '', ter: terOf(r.dest || state.pod, carrier)
       };
     }
@@ -1481,7 +1483,7 @@
       var past = t.etd < TODAY, urgent = t.cutoffISO === TODAY;
       return '<tr class="trip-row' + (past ? ' past-trip' : '') + '" data-trip-id="' + t.id + '" tabindex="0">' +
         '<td><span class="carrier-pill">' + esc(t.carrier) + '</span></td>' +
-        '<td class="cell-vessel">' + esc(t.vessel) + '</td>' +
+        '<td class="cell-vessel">' + esc(t.vessel) + (t.tmp ? ' <span class="tmp-tag" title="Lịch tạm: dự kiến theo vòng quay 21 ngày, chưa có trên web hãng">Lịch tạm</span>' : '') + '</td>' +
         '<td class="cell-service">' + esc(t.service) + '</td>' +
         '<td><span class="' + polClass(t.pol) + '">' + esc(t.pol) + '</span></td>' +
         '<td class="cell-etd">' + dmy(t.etd) + '</td>' +
@@ -1663,6 +1665,7 @@
           var s = { font: base.font, border: BD };
           if (ci === 4 && red) s.font = { name: F, sz: 12, bold: true, color: { rgb: 'FF0000' } };
           if (ci === 13 && x.isDirect && (x.pod || pod) === 'BUSAN') s.font = { name: F, sz: 12, color: { rgb: 'FF0000' } };  // Direct: chữ đỏ (chỉ BUSAN)
+          if (ci === 15 && x.tmp) s.font = { name: F, sz: 12, italic: true, color: { rgb: '7F7F7F' } };  // lịch tạm: chữ nghiêng xám
           if (ci === 8 && !val) s.fill = Y;  // TER trống: nền vàng; có giá trị (Manila): nền trắng
           if (ci === 9) s.alignment = { horizontal: 'right' };
           if (ci >= 1 && ci <= 3) s.alignment = { horizontal: 'left' };
