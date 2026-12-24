@@ -1483,7 +1483,7 @@
       var past = t.etd < TODAY, urgent = t.cutoffISO === TODAY;
       return '<tr class="trip-row' + (past ? ' past-trip' : '') + '" data-trip-id="' + t.id + '" tabindex="0">' +
         '<td><span class="carrier-pill">' + esc(t.carrier) + '</span></td>' +
-        '<td class="cell-vessel">' + esc(t.vessel) + (t.tmp ? ' <span class="tmp-tag" title="Lịch tạm: dự kiến theo vòng quay 21 ngày, chưa có trên web hãng">Lịch tạm</span>' : '') + '</td>' +
+        '<td class="cell-vessel">' + esc(t.vessel) + '</td>' +
         '<td class="cell-service">' + esc(t.service) + '</td>' +
         '<td><span class="' + polClass(t.pol) + '">' + esc(t.pol) + '</span></td>' +
         '<td class="cell-etd">' + dmy(t.etd) + '</td>' +
@@ -1665,7 +1665,6 @@
           var s = { font: base.font, border: BD };
           if (ci === 4 && red) s.font = { name: F, sz: 12, bold: true, color: { rgb: 'FF0000' } };
           if (ci === 13 && x.isDirect && (x.pod || pod) === 'BUSAN') s.font = { name: F, sz: 12, color: { rgb: 'FF0000' } };  // Direct: chữ đỏ (chỉ BUSAN)
-          if (ci === 15 && x.tmp) s.font = { name: F, sz: 12, italic: true, color: { rgb: '7F7F7F' } };  // lịch tạm: chữ nghiêng xám
           if (ci === 8 && !val) s.fill = Y;  // TER trống: nền vàng; có giá trị (Manila): nền trắng
           if (ci === 9) s.alignment = { horizontal: 'right' };
           if (ci >= 1 && ci <= 3) s.alignment = { horizontal: 'left' };
