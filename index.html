@@ -1661,6 +1661,7 @@
         v.forEach(function (val, ci) {
           var s = { font: base.font, border: BD };
           if (ci === 4 && red) s.font = { name: F, sz: 12, bold: true, color: { rgb: 'FF0000' } };
+          if (ci === 13 && x.isDirect && (x.pod || pod) === 'BUSAN') s.font = { name: F, sz: 12, color: { rgb: 'FF0000' } };  // Direct: chữ đỏ (chỉ BUSAN)
           if (ci === 8 && !val) s.fill = Y;  // TER trống: nền vàng; có giá trị (Manila): nền trắng
           if (ci === 9) s.alignment = { horizontal: 'right' };
           if (ci >= 1 && ci <= 3) s.alignment = { horizontal: 'left' };
