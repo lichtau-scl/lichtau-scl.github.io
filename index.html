@@ -1625,7 +1625,8 @@
         var a = X.utils.encode_cell({ r: r, c: c }), cell;
         if (v instanceof Date) cell = { v: (Date.UTC(v.getFullYear(), v.getMonth(), v.getDate()) - Date.UTC(1899, 11, 30)) / 864e5, t: 'n', z: z };
         else if (typeof v === 'number') cell = { v: v, t: 'n' };
-        else cell = { v: v == null ? '' : v, t: 's' };
+        else if (v === '' || v == null) cell = { t: 'z' };  // ô trống thật (Excel lọc nhận là (Blanks))
+        else cell = { v: v, t: 's' };
         cell.s = s; ws[a] = cell;
       };
       // Cột Cut-off ICD (cột logic 1) chỉ có ở sheet MANILA; POD khác bỏ cột này, các cột sau dồn lên
